@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
 
 <style>
 :root {
@@ -58,251 +58,130 @@ body {
   padding:28px 20px 55px;
 }
 
-
 /* =========================================
    TCWR TANK WATCH — COMPACT HEADER
    ========================================= */
 
 .top-bar {
-  width: calc(100vw - 24px);
-  min-height: 64px;
-  margin: 0 0 0 calc(50% - 50vw + 12px);
-  padding: 9px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid rgba(142,205,255,.12);
-  border-radius: 0;
-  background: linear-gradient(110deg,#020914,#071629);
+  width:calc(100vw - 24px);
+  min-height:64px;
+  margin:0 0 0 calc(50% - 50vw + 12px);
+  padding:9px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border:1px solid rgba(142,205,255,.12);
+  border-radius:0;
+  background:linear-gradient(110deg,#020914,#071629);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
-  aspect-ratio: 1;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid rgba(255,213,107,.7);
-  border-radius: 50%;
-  color: #ffd56b;
-  background: linear-gradient(
-    145deg,
-    rgba(244,190,61,.28),
-    rgba(244,190,61,.03)
-  );
-  box-shadow: inset 0 0 12px rgba(244,190,61,.1);
-  font-family: "Barlow Condensed",sans-serif;
-  font-size: 1.05rem;
-  font-weight: 900;
-  text-decoration: none;
+  width:40px;
+  height:40px;
+  aspect-ratio:1;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  border:1.5px solid rgba(255,213,107,.7);
+  border-radius:50%;
+  color:#ffd56b;
+  background:linear-gradient(145deg,rgba(244,190,61,.28),rgba(244,190,61,.03));
+  box-shadow:inset 0 0 12px rgba(244,190,61,.1);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.05rem;
+  font-weight:900;
+  text-decoration:none;
 }
 
 .brand-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
 .brand-name {
-  display: block;
-  color: #f7fbff;
-  font-family: "Barlow Condensed",sans-serif;
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: .065em;
-  line-height: 1.05;
-  text-transform: uppercase;
+  display:block;
+  color:#f7fbff;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.05rem;
+  font-weight:900;
+  letter-spacing:.065em;
+  line-height:1.05;
+  text-transform:uppercase;
 }
 
 .brand-subtitle {
-  display: block;
-  margin-top: 3px;
-  color: #a8bdd2;
-  font-size: .62rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  line-height: 1;
-  text-transform: uppercase;
-  font-size: 0;
+  display:block;
+  margin-top:3px;
+  color:#a8bdd2;
+  font-size:0;
+  font-weight:800;
+  letter-spacing:.12em;
+  line-height:1;
+  text-transform:uppercase;
 }
 
 .brand-subtitle::after {
-  content: "TANK WATCH";
-  font-size: .62rem;
+  content:"TANK WATCH";
+  font-size:.62rem;
 }
 
 /* RIGHT-SIDE STATUS BADGE */
 
 .header-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex: 0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  flex:0 0 auto;
 }
 
 .connection {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border: 1px solid rgba(56,157,220,.3);
-  border-radius: 999px;
-  color: #c8e5f8;
-  background: rgba(8,34,58,.78);
-  font-family: "Barlow Condensed",sans-serif;
-  font-size: .68rem;
-  font-weight: 900;
-  letter-spacing: .07em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 12px;
+  border:1px solid rgba(56,157,220,.3);
+  border-radius:999px;
+  color:#c8e5f8;
+  background:rgba(8,34,58,.78);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.68rem;
+  font-weight:900;
+  letter-spacing:.07em;
+  line-height:1;
+  text-transform:uppercase;
+  white-space:nowrap;
 }
 
 .connection::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: #fb7185;
-  box-shadow: 0 0 9px rgba(251,113,133,.5);
+  content:"";
+  width:9px;
+  height:9px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:#fb7185;
+  box-shadow:0 0 9px rgba(251,113,133,.5);
+}
+
+.connection.official::before,
+.connection.error::before {
+  background:#fb7185;
+  box-shadow:0 0 9px rgba(251,113,133,.5);
 }
 
 .connection.live::before {
-  background: #34d399;
-  box-shadow: 0 0 9px rgba(52,211,153,.5);
-}
-
-.connection.error::before {
-  background: #fb7185;
-  box-shadow: 0 0 9px rgba(251,113,133,.5);
-}
-
-/* HIDE THE BACK BUTTON IN THE COMPACT HEADER */
-
-.back-button {
-  display: none;
-}
-
-/* TABLET */
-
-@media (max-width: 700px) {
-  .top-bar {
-    min-height: 60px;
-    padding: 8px 12px;
-  }
-
-  .brand {
-    gap: 9px;
-  }
-
-  .brand-mark {
-    width: 37px;
-    height: 37px;
-    font-size: .98rem;
-  }
-
-  .brand-name {
-    font-size: .95rem;
-  }
-
-  .brand-subtitle,
-  .brand-subtitle::after {
-    font-size: .57rem;
-  }
-
-  .connection {
-    padding: 7px 10px;
-    font-size: .62rem;
-  }
-}
-
-/* SMALL PHONES */
-
-@media (max-width: 480px) {
-  .top-bar {
-    width: calc(100vw - 16px);
-    margin-left: calc(50% - 50vw + 8px);
-    min-height: 55px;
-    padding: 7px 9px;
-    gap: 6px;
-  }
-
-  .brand {
-    gap: 7px;
-  }
-
-  .brand-mark {
-    width: 33px;
-    height: 33px;
-    font-size: .85rem;
-  }
-
-  .brand-name {
-    font-size: .82rem;
-    letter-spacing: .04em;
-  }
-
-  .brand-subtitle,
-  .brand-subtitle::after {
-    font-size: .49rem;
-    letter-spacing: .08em;
-  }
-
-  .header-right {
-    gap: 0;
-  }
-
-  .connection {
-    padding: 6px 8px;
-    gap: 5px;
-    font-size: .52rem;
-    letter-spacing: .04em;
-  }
-
-  .connection::before {
-    width: 7px;
-    height: 7px;
-  }
-}
-
-@media (max-width: 350px) {
-  .brand-name {
-    font-size: .72rem;
-  }
-
-  .brand-subtitle,
-  .brand-subtitle::after {
-    font-size: .43rem;
-  }
-
-  .connection {
-    padding: 5px 6px;
-    font-size: .46rem;
-  }
-}
-
-
-/* LIVE CONNECTION STATUS */
-
-.connection {
-  padding:7px 11px;
-  border:1px solid var(--line);
-  border-radius:99px;
-  font-size:.65rem;
-  letter-spacing:.4px;
-  text-transform:none;
+  background:#34d399;
+  box-shadow:0 0 9px rgba(52,211,153,.5);
 }
 
 .connection.loading {
@@ -317,6 +196,107 @@ body {
 .connection.error {
   color:#fca5a5;
   border-color:rgba(239,68,68,.35);
+}
+
+/* NO SEPARATE BACK BUTTON */
+
+.back-button {
+  display:none !important;
+}
+
+/* TABLET HEADER */
+
+@media (max-width:700px) {
+  .top-bar {
+    min-height:60px;
+    padding:8px 12px;
+  }
+
+  .brand {
+    gap:9px;
+  }
+
+  .brand-mark {
+    width:37px;
+    height:37px;
+    font-size:.98rem;
+  }
+
+  .brand-name {
+    font-size:.95rem;
+  }
+
+  .brand-subtitle::after {
+    font-size:.57rem;
+  }
+
+  .connection {
+    padding:7px 10px;
+    font-size:.62rem;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width:480px) {
+  .top-bar {
+    width:calc(100vw - 16px);
+    margin-left:calc(50% - 50vw + 8px);
+    min-height:55px;
+    padding:7px 9px;
+    gap:6px;
+  }
+
+  .brand {
+    gap:7px;
+  }
+
+  .brand-mark {
+    width:33px;
+    height:33px;
+    font-size:.85rem;
+  }
+
+  .brand-name {
+    font-size:.82rem;
+    letter-spacing:.04em;
+  }
+
+  .brand-subtitle::after {
+    font-size:.49rem;
+    letter-spacing:.08em;
+  }
+
+  .header-right {
+    gap:0;
+  }
+
+  .connection {
+    padding:6px 8px;
+    gap:5px;
+    font-size:.52rem;
+    letter-spacing:.04em;
+  }
+
+  .connection::before {
+    width:7px;
+    height:7px;
+  }
+}
+
+@media (max-width:350px) {
+  .brand-name {
+    font-size:.72rem;
+  }
+
+  .brand-subtitle::after {
+    font-size:.43rem;
+  }
+
+  .connection {
+    padding:5px 6px;
+    font-size:.46rem;
+  }
 }
 
 /* PAGE TITLE */
@@ -820,69 +800,9 @@ footer {
   }
 }
 
-/* TABLET HEADER */
-
-@media (max-width:900px) {
-  .top-bar {
-    min-height:100px;
-    padding-left:22px;
-    padding-right:22px;
-  }
-
-  .brand {
-    gap:15px;
-  }
-
-  .brand-mark {
-    width:70px;
-    font-size:1.7rem;
-  }
-}
-
 /* PHONES */
 
 @media (max-width:599px) {
-  .top-bar {
-    min-height:88px;
-    padding:12px;
-    gap:8px;
-  }
-
-  .brand {
-    gap:10px;
-  }
-
-  .brand-mark {
-    width:54px;
-    font-size:1.35rem;
-  }
-
-  .brand-name {
-    font-size:clamp(.9rem,3.8vw,1.2rem);
-    letter-spacing:.04em;
-  }
-
-  .brand-subtitle {
-    font-size:.55rem;
-    letter-spacing:.06em;
-  }
-
-  .header-right {
-    flex-direction:column;
-    align-items:flex-end;
-    gap:6px;
-  }
-
-  .back-button {
-    padding:7px 9px;
-    font-size:.65rem;
-  }
-
-  .connection {
-    font-size:.53rem;
-    padding:5px 7px;
-  }
-
   .wrap {
     padding:18px 12px 36px;
   }
@@ -954,21 +874,17 @@ footer {
   }
 
   .brand-mark {
-    width:45px;
-    font-size:1.15rem;
+    width:33px;
+    height:33px;
+    font-size:.85rem;
   }
 
   .brand-name {
-    font-size:.83rem;
+    font-size:.75rem;
   }
 
-  .brand-subtitle {
-    font-size:.48rem;
-  }
-
-  .back-button {
-    font-size:.57rem;
-    padding:6px 7px;
+  .brand-subtitle::after {
+    font-size:.43rem;
   }
 
   .wrap {
@@ -1002,7 +918,6 @@ footer {
   }
 }
 </style>
-
 </head>
 
 <body>
@@ -1013,128 +928,137 @@ footer {
     <a
       class="brand-mark"
       href="https://tcwrdynasty.github.io/FantasyFootballLeague/"
-      aria-label="Back to main page"
+      aria-label="Go to TCWR Dynasty League main page"
     >TCWR</a>
 
     <div class="brand-copy">
       <span class="brand-name">TCWR Dynasty League</span>
-      <span class="brand-subtitle">Official Legacy Board</span>
+      <span class="brand-subtitle">Tank Watch</span>
     </div>
+  </div>
+
+  <div class="header-right">
+    <span
+      id="connectionStatus"
+      class="connection official"
+      aria-live="polite"
+      title="Live Firestore connection status"
+    >OFFICIAL RANKINGS</span>
   </div>
 </header>
 
-  <h1 class="page-title">TANK <span>WATCH</span></h1>
+<h1 class="page-title">TANK <span>WATCH</span></h1>
 
-  <section class="hero">
+<section class="hero">
 
-    <div class="bubble-field" aria-hidden="true">
-      <span class="bubble"></span>
-      <span class="bubble"></span>
-      <span class="bubble"></span>
-      <span class="bubble"></span>
-      <span class="bubble"></span>
-      <span class="bubble"></span>
-    </div>
-
-    <div class="hero-content">
-      <h2>HOW THE INDEX WORKS</h2>
-      <p>
-        Each team begins at 0.0. The index increases only when an automated
-        check identifies a qualifying lineup decision. Three categories
-        contribute up to 4 points each, for a maximum season score of 12.
-        No team is penalized simply for having a poor record or a weak roster.
-      </p>
-    </div>
-
-    <div class="hero-score">
-      <strong>0.0–12.0</strong>
-      <span>CUMULATIVE SEASON SCORE</span>
-    </div>
-
-  </section>
-
-  <div class="section-head">
-    <h2>What the system measures</h2>
-    <span>Three automated criteria · 4 points each</span>
+  <div class="bubble-field" aria-hidden="true">
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
   </div>
 
-  <section class="criteria">
-
-    <article class="criterion">
-      <span class="num">01 / AVAILABILITY</span>
-      <b>Inactive Player Started</b>
-      <small>
-        Checks saved Sleeper availability snapshots for starters recorded
-        with an unavailable status. Requires review against lineup-lock timing.
-      </small>
-    </article>
-
-    <article class="criterion">
-      <span class="num">02 / LINEUP CHOICES</span>
-      <b>Better Player Benched</b>
-      <small>
-        Looks for a same-position bench player projected at least 4 points
-        higher than a starter.
-      </small>
-    </article>
-
-    <article class="criterion">
-      <span class="num">03 / BENCH POINTS</span>
-      <b>Points Left on Bench</b>
-      <small>
-        Flags a loss where at least 25% of the team's potential roster points
-        were left on the bench.
-      </small>
-    </article>
-
-  </section>
-
-  <div class="section-head">
-    <h2>League Tanking Index</h2>
-    <span id="seasonMeta">Loading season data…</span>
+  <div class="hero-content">
+    <h2>HOW THE INDEX WORKS</h2>
+    <p>
+      Each team begins at 0.0. The index increases only when an automated
+      check identifies a qualifying lineup decision. Three categories
+      contribute up to 4 points each, for a maximum season score of 12.
+      No team is penalized simply for having a poor record or a weak roster.
+    </p>
   </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Manager</th>
-          <th>Tank Index</th>
-          <th>Level</th>
-          <th>Score meter</th>
-        </tr>
-      </thead>
-
-      <tbody id="teamRows">
-        <tr>
-          <td colspan="5" class="empty">Connecting to Firebase…</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="hero-score">
+    <strong>0.0–12.0</strong>
+    <span>CUMULATIVE SEASON SCORE</span>
   </div>
 
-  <div id="mobileTeams" class="mobile-teams">
-    <div class="empty">Connecting to Firebase…</div>
-  </div>
+</section>
 
-  <div class="legend">
-    <span><i class="dot" style="background:var(--green)"></i>0–2 Normal</span>
-    <span><i class="dot" style="background:var(--yellow)"></i>3–5 Monitor</span>
-    <span><i class="dot" style="background:var(--orange)"></i>6–8 Elevated concern</span>
-    <span><i class="dot" style="background:var(--red)"></i>9–12 Commissioner review</span>
-  </div>
+<div class="section-head">
+  <h2>What the system measures</h2>
+  <span>Three automated criteria · 4 points each</span>
+</div>
 
-  <div class="note">
-    <strong>Important:</strong> A Tanking Index is an automated screening tool,
-    not a finding of intent or an automatic penalty. Scores retain their
-    supporting evidence. Some evidence is retrospective and requires
-    commissioner review.
-  </div>
+<section class="criteria">
 
-  <footer>
-    TCWR DYNASTY • TANK WATCH • LIVE FIRESTORE DATA
-  </footer>
+  <article class="criterion">
+    <span class="num">01 / AVAILABILITY</span>
+    <b>Inactive Player Started</b>
+    <small>
+      Checks saved Sleeper availability snapshots for starters recorded
+      with an unavailable status. Requires review against lineup-lock timing.
+    </small>
+  </article>
+
+  <article class="criterion">
+    <span class="num">02 / LINEUP CHOICES</span>
+    <b>Better Player Benched</b>
+    <small>
+      Looks for a same-position bench player projected at least 4 points
+      higher than a starter.
+    </small>
+  </article>
+
+  <article class="criterion">
+    <span class="num">03 / BENCH POINTS</span>
+    <b>Points Left on Bench</b>
+    <small>
+      Flags a loss where at least 25% of the team's potential roster points
+      were left on the bench.
+    </small>
+  </article>
+
+</section>
+
+<div class="section-head">
+  <h2>League Tanking Index</h2>
+  <span id="seasonMeta">Loading season data…</span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Manager</th>
+        <th>Tank Index</th>
+        <th>Level</th>
+        <th>Score meter</th>
+      </tr>
+    </thead>
+
+    <tbody id="teamRows">
+      <tr>
+        <td colspan="5" class="empty">Connecting to Firebase…</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="mobileTeams" class="mobile-teams">
+  <div class="empty">Connecting to Firebase…</div>
+</div>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--green)"></i>0–2 Normal</span>
+  <span><i class="dot" style="background:var(--yellow)"></i>3–5 Monitor</span>
+  <span><i class="dot" style="background:var(--orange)"></i>6–8 Elevated concern</span>
+  <span><i class="dot" style="background:var(--red)"></i>9–12 Commissioner review</span>
+</div>
+
+<div class="note">
+  <strong>Important:</strong> A Tanking Index is an automated screening tool,
+  not a finding of intent or an automatic penalty. Scores retain their
+  supporting evidence. Some evidence is retrospective and requires
+  commissioner review.
+</div>
+
+<footer>
+  TCWR DYNASTY • TANK WATCH • LIVE FIRESTORE DATA
+</footer>
 
 </main>
 
@@ -1297,7 +1221,7 @@ function renderTeams(teams) {
 
 onSnapshot(scoreboardRef, snapshot => {
   if (!snapshot.exists()) {
-    statusEl.textContent = "Scoreboard document not found";
+    statusEl.textContent = "OFFICIAL RANKINGS";
     statusEl.className = "connection error";
 
     rowsEl.innerHTML = `
@@ -1328,15 +1252,15 @@ onSnapshot(scoreboardRef, snapshot => {
   metaEl.textContent =
     `Season ${season} · Through Week ${week} · ${teamCount} teams`;
 
-  statusEl.textContent = "LIVE · FIRESTORE CONNECTED";
-  statusEl.className = "connection live";
+  statusEl.textContent = "OFFICIAL RANKINGS";
+  statusEl.className = "connection official";
 
   renderTeams(teams);
 
 }, error => {
   console.error("Tanking Meter Firestore read failed:", error);
 
-  statusEl.textContent = "Unable to read live scoreboard";
+  statusEl.textContent = "OFFICIAL RANKINGS";
   statusEl.className = "connection error";
 
   rowsEl.innerHTML = `

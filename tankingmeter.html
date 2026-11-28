@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+
 <style>
 :root {
   --bg:#07111f;
@@ -49,6 +50,8 @@ body {
   font-family:"Barlow",Arial,sans-serif;
 }
 
+/* PAGE CONTAINER */
+
 .wrap {
   width:100%;
   max-width:1180px;
@@ -56,28 +59,102 @@ body {
   padding:28px 20px 55px;
 }
 
-/* HEADER */
+/* TCWR OFFICIAL HEADER */
 
-.topline {
+.top-bar {
+  width:100%;
+  min-height:118px;
+  padding:16px max(28px, calc((100% - 1480px) / 2));
+  margin:0 auto;
   display:flex;
-  justify-content:space-between;
   align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  color:var(--muted);
-  font-size:.7rem;
-  font-weight:800;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
+  justify-content:space-between;
+  gap:18px;
+  border-bottom:1px solid rgba(142,205,255,.16);
+  background:linear-gradient(110deg,rgba(2,9,20,.9),rgba(8,27,49,.85));
 }
 
 .brand {
-  color:var(--gold);
-  font-family:"Barlow Condensed",sans-serif;
-  font-size:1rem;
-  font-weight:900;
-  letter-spacing:2px;
+  display:flex;
+  align-items:center;
+  gap:24px;
+  min-width:0;
 }
+
+.brand-mark {
+  width:88px;
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  border:2px solid rgba(255,213,107,.58);
+  border-radius:50%;
+  color:#ffd56b;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:2rem;
+  font-weight:900;
+  background:linear-gradient(145deg,rgba(244,190,61,.28),rgba(244,190,61,.03));
+  box-shadow:inset 0 0 18px rgba(244,190,61,.1);
+  text-decoration:none;
+}
+
+.brand-copy {
+  min-width:0;
+}
+
+.brand-name {
+  display:block;
+  color:#f7fbff;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:clamp(1.5rem,3vw,2.4rem);
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.brand-subtitle {
+  display:block;
+  margin-top:3px;
+  color:#a8bdd2;
+  font-size:clamp(.75rem,1.5vw,1.15rem);
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.back-button {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 17px;
+  border:1px solid rgba(142,205,255,.25);
+  border-radius:999px;
+  color:#d9eaf8;
+  background:rgba(9,33,58,.72);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.9rem;
+  font-weight:800;
+  letter-spacing:.07em;
+  text-decoration:none;
+  text-transform:uppercase;
+  white-space:nowrap;
+  transition:background .2s ease,border-color .2s ease;
+}
+
+.back-button:hover {
+  background:rgba(35,85,125,.55);
+  border-color:#79d8ff;
+}
+
+/* LIVE CONNECTION STATUS */
 
 .connection {
   padding:7px 11px;
@@ -205,7 +282,7 @@ body {
   letter-spacing:1.5px;
 }
 
-/* BUBBLES */
+/* BUBBLE ANIMATION */
 
 .bubble-field {
   position:absolute;
@@ -586,7 +663,7 @@ footer {
   text-align:center;
 }
 
-/* TABLET */
+/* TABLETS */
 
 @media (min-width:600px) and (max-width:900px) {
   .wrap {
@@ -603,19 +680,71 @@ footer {
   }
 }
 
-/* PHONE */
+/* TABLET HEADER */
 
-@media (max-width:599px) {
-  .wrap {
-    padding:18px 12px 36px;
+@media (max-width:900px) {
+  .top-bar {
+    min-height:100px;
+    padding-left:22px;
+    padding-right:22px;
   }
 
-  .topline {
+  .brand {
+    gap:15px;
+  }
+
+  .brand-mark {
+    width:70px;
+    font-size:1.7rem;
+  }
+}
+
+/* PHONES */
+
+@media (max-width:599px) {
+  .top-bar {
+    min-height:88px;
+    padding:12px;
+    gap:8px;
+  }
+
+  .brand {
+    gap:10px;
+  }
+
+  .brand-mark {
+    width:54px;
+    font-size:1.35rem;
+  }
+
+  .brand-name {
+    font-size:clamp(.9rem,3.8vw,1.2rem);
+    letter-spacing:.04em;
+  }
+
+  .brand-subtitle {
+    font-size:.55rem;
+    letter-spacing:.06em;
+  }
+
+  .header-right {
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+  }
+
+  .back-button {
+    padding:7px 9px;
     font-size:.65rem;
   }
 
   .connection {
-    font-size:.58rem;
+    font-size:.53rem;
+    padding:5px 7px;
+  }
+
+  .wrap {
+    padding:18px 12px 36px;
   }
 
   .page-title {
@@ -679,14 +808,32 @@ footer {
 /* SMALL PHONES */
 
 @media (max-width:360px) {
+  .top-bar {
+    padding-left:8px;
+    padding-right:8px;
+  }
+
+  .brand-mark {
+    width:45px;
+    font-size:1.15rem;
+  }
+
+  .brand-name {
+    font-size:.83rem;
+  }
+
+  .brand-subtitle {
+    font-size:.48rem;
+  }
+
+  .back-button {
+    font-size:.57rem;
+    padding:6px 7px;
+  }
+
   .wrap {
     padding-left:10px;
     padding-right:10px;
-  }
-
-  .topline {
-    align-items:flex-start;
-    flex-direction:column;
   }
 
   .page-title {
@@ -715,17 +862,36 @@ footer {
   }
 }
 </style>
+
 </head>
 
 <body>
 <main class="wrap">
 
-  <div class="topline">
-    <span class="brand">TCWR DYNASTY LEAGUE</span>
+<header class="top-bar">
+  <div class="brand">
+    <a
+      class="brand-mark"
+      href="https://tcwrdynasty.github.io/FantasyFootballLeague/"
+      aria-label="Back to main page"
+    >TCWR</a>
+
+    <div class="brand-copy">
+      <span class="brand-name">TCWR Dynasty League</span>
+      <span class="brand-subtitle">Official Legacy Board</span>
+    </div>
+  </div>
+
+  <div class="header-right">
     <span id="connectionStatus" class="connection loading">
       Connecting to live scoreboard…
     </span>
+    <a class="back-button"
+       href="https://tcwrdynasty.github.io/FantasyFootballLeague/">
+      ← Back to Main Page
+    </a>
   </div>
+</header>
 
   <h1 class="page-title">TANK <span>WATCH</span></h1>
 

@@ -1,10 +1,3 @@
-
-/**
- * TCWR Dynasty Tanking Meter
- * 12-point cumulative season index.
- * Three categories, Sleeper data only.
- */
-
 export const SCORE_WEIGHTS = Object.freeze({
   inactivePlayersStarted: 4,
   betterPlayersBenched: 4,
@@ -22,13 +15,6 @@ const num = v =>
 
 const cleanId = v => String(v ?? '').trim();
 
-/**
- * Category 1:
- * Inactive Player Started
- *
- * Only award evidence when Sleeper status data
- * identifies a starter as unavailable.
- */
 export function analyzeInactivePlayersStarted(snapshot, week) {
   if (!snapshot) return null;
 
@@ -69,13 +55,6 @@ export function analyzeInactivePlayersStarted(snapshot, week) {
   };
 }
 
-/**
- * Category 2:
- * Better Player Benched
- *
- * Compares projections at the same position.
- * Requires a minimum 4-point projection difference.
- */
 export function analyzeBetterPlayersBenched(team, week) {
   const starters = new Set(
     (team.starters || []).map(String)
@@ -136,15 +115,7 @@ export function analyzeBetterPlayersBenched(team, week) {
   };
 }
 
-/**
- * Category 3:
- * Points Left on Bench
- *
- * Requires a significant percentage of potential
- * roster points to be left on the bench AND a loss.
- *
- * Uses a 25% threshold as the initial rule.
- */
+
 export function analyzePointsLeftOnBench(team, week) {
   const starters = (team.starters || [])
     .map(cleanId)
@@ -170,9 +141,13 @@ export function analyzePointsLeftOnBench(team, week) {
     (benchPoints / potentialPoints) * 100
   );
 
-  const lost = team.loss === true ||
+const lost =
+    team.lost === true ||
+    team.matchup?.lost === true ||
+    team.loss === true ||
     team.matchupResult === 'loss' ||
-    team.result === 'loss';
+    team.result === 'loss' ||
+    team.matchup?.result === 'loss';
 
   if (!lost || benchPercentage < 25) return null;
 
@@ -189,14 +164,7 @@ export function analyzePointsLeftOnBench(team, week) {
   };
 }
 
-/**
- * Calculate season scores.
- *
- * Every team starts at zero.
- * Each qualifying event adds one point.
- * Each category is capped at four points.
- * Total score is capped at twelve.
- */
+
 export function calculateSeasonScores(
   weeklyData,
   teamDirectory = [],

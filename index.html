@@ -406,13 +406,16 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
     -webkit-tap-highlight-color:transparent;
 }
 .tcwr-story.tank-watch {
-    border-left:4px solid #94a3b8;
+   border-left:4px solid #D97777;
 }
 .tcwr-tank-watch-link:focus-visible {
     outline:2px solid #fff;
     outline-offset:-3px;
 }
-.tcwr-story.tank-watch .tcwr-story-title,
+.tcwr-story.tank-watch .tcwr-story-title {
+    color:#D97777;
+}
+
 .tcwr-story.tank-watch .tcwr-story-main,
 .tcwr-story.tank-watch .tcwr-story-sub {
     color:#fff;
@@ -1101,7 +1104,8 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
 
 <button class="menu-toggle" id="mobileMenuBtn">☰ League Menu</button><div class="sidebar-overlay" id="sidebarOverlay"></div><div class="sidebar-left" id="sidebarLeft"><nav class="sidebar-nav">
     <a href="legends.html">Hall of Champions</a>
-    <a href="tankingmeter.html">Manager Rankings</a>
+    <a href="Records.html">Manager Rankings</a>
+    <a href="tankingmeter.html">Tank Watch</a>
     <a href="rookiedraftcountdown.html">Draft Lottery</a>
     <a href="Bylaws.html">Constitution</a>
 <a href="contactcommish.html?v=5">Contact Commish</a>
@@ -4775,7 +4779,11 @@ function initializeTankWatchAlert() {
             } else {
                 const score = Math.max(0, Math.min(12, leader.score));
                 const meterWidth = (score / 12) * 100;
-                const safeManagerName = escapeBulletinHtml(leader.managerName);
+                const safeManagerName = escapeBulletinHtml(
+    leader.managerName.startsWith("@")
+        ? leader.managerName
+        : `@${leader.managerName}`
+);
 
                 latestTankWatchStoryHtml = `
                     <a class="tcwr-tank-watch-link" href="tankingmeter.html"

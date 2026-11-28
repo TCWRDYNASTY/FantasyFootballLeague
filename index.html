@@ -396,6 +396,48 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
   filter:brightness(1.1);
 }
 
+/* =========================================================
+   TANK WATCH — LEAGUE BULLETIN ALERT
+   ========================================================= */
+.tcw-tank-watch-link{
+  display:block;
+  margin:14px 16px 16px;
+  overflow:hidden;
+  border:1px solid rgba(248,169,61,.38);
+  border-radius:16px;
+  color:var(--white);
+  background:linear-gradient(145deg,rgba(20,57,92,.82),rgba(3,14,27,.94));
+  text-decoration:none;
+  box-shadow:0 12px 28px rgba(0,0,0,.22);
+  transition:transform 170ms ease,border-color 170ms ease,filter 170ms ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.tcw-tank-watch-link:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,213,107,.72);
+  filter:brightness(1.08);
+}
+.tcw-tank-watch-heading{
+  padding:12px 15px;
+  border-bottom:1px solid rgba(142,205,255,.13);
+  color:var(--gold-400);
+  background:rgba(2,9,20,.24);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.9rem;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-align:center;
+  text-transform:uppercase;
+}
+.tcw-tank-watch-body{padding:15px 16px 17px}
+.tcw-tank-watch-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tcw-tank-watch-manager{min-width:0;color:#f7fbff;font-size:.94rem;font-weight:900;overflow-wrap:anywhere}
+.tcw-tank-watch-score{flex:0 0 auto;color:#fb923c;font-family:"Barlow Condensed",sans-serif;font-size:1.35rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tcw-tank-watch-track{height:9px;margin-top:13px;overflow:hidden;border-radius:999px;background:rgba(142,205,255,.17)}
+.tcw-tank-watch-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#f59e0b,#f97316);box-shadow:0 0 12px rgba(249,115,22,.28)}
+.tcw-tank-watch-message{margin:0 16px 16px;padding:13px 14px;border:1px solid rgba(142,205,255,.12);border-radius:13px;color:#9fb8cd;background:rgba(2,9,20,.25);font-size:.74rem;line-height:1.45;text-align:center}
+@media(prefers-reduced-motion:reduce){.tcw-tank-watch-link{transition:none}}
+
 #bulletin-display{
   display:flex;
   flex-direction:column;
@@ -1149,6 +1191,10 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
                 <p style="text-align:center; color:#94a3b8; padding:20px; font-size:0.8rem;">
                     Fetching latest league news...
                 </p>
+            </div>
+
+            <div id="tank-watch-alert" class="tcw-tank-watch-message" aria-live="polite">
+                Loading Tank Watch...
             </div>
 
         </div>
@@ -4694,12 +4740,78 @@ window.openLeagueChat = function () {
     }
 };
 
+
+/* =========================================================
+   TANK WATCH — HIGHEST SCORING TEAM FROM FIRESTORE
+   ========================================================= */
+function initializeTankWatchAlert(){
+    const target=document.getElementById("tank-watch-alert");
+    if(!target) return;
+
+    const scoreboardRef=doc(db,"tankingMeter","scoreboard");
+
+    onSnapshot(scoreboardRef,(snapshot)=>{
+        if(!snapshot.exists()){
+            target.className="tcw-tank-watch-message";
+            target.textContent="Tank Watch scores are not available yet.";
+            return;
+        }
+
+        const data=snapshot.data()||{};
+        const rawTeams=data.teams;
+        const teams=Array.isArray(rawTeams)
+            ? rawTeams
+            : rawTeams&&typeof rawTeams==="object"
+                ? Object.values(rawTeams)
+                : [];
+
+        const ranked=teams.map(team=>({
+            name:String(team?.managerName||team?.teamName||team?.name||"").trim(),
+            score:Number(team?.total??team?.tankIndex??team?.totalScore??team?.score)
+        })).filter(team=>team.name&&Number.isFinite(team.score))
+          .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+
+        const leader=ranked[0];
+        if(!leader){
+            target.className="tcw-tank-watch-message";
+            target.textContent="Tank Watch scores are not available yet.";
+            return;
+        }
+
+        const score=Math.max(0,Math.min(12,leader.score));
+        const width=(score/12)*100;
+        const safeName=escapeBulletinHtml(leader.name);
+
+        target.className="";
+        target.innerHTML=`
+            <a class="tcw-tank-watch-link" href="tankingmeter.html"
+               aria-label="Open Tanking Meter. Current leader: ${safeName}, ${leader.score.toFixed(1)} out of 12">
+                <div class="tcw-tank-watch-heading">TANK WATCH</div>
+                <div class="tcw-tank-watch-body">
+                    <div class="tcw-tank-watch-line">
+                        <div class="tcw-tank-watch-manager">${safeName}</div>
+                        <div class="tcw-tank-watch-score">${leader.score.toFixed(1)} / 12</div>
+                    </div>
+                    <div class="tcw-tank-watch-track" aria-hidden="true">
+                        <div class="tcw-tank-watch-fill" style="width:${width.toFixed(1)}%"></div>
+                    </div>
+                </div>
+            </a>
+        `;
+    },(error)=>{
+        console.error("Tank Watch Firestore listener error:",error);
+        target.className="tcw-tank-watch-message";
+        target.textContent="Tank Watch is temporarily unavailable.";
+    });
+}
+
 /* =========================================================
    INITIALIZE WEBSITE
 ========================================================= */
 
 initializeCountdownOrScoreboard();
 initializeLeagueBulletin();
+initializeTankWatchAlert();
 fetchStandings();
 
 </script>

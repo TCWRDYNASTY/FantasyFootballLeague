@@ -4,351 +4,714 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TCWR Dynasty | Tanking Meter</title>
+<meta name="theme-color" content="#07111f">
+<title>TCWR Dynasty | Tank Watch</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --bg: #07111f;
-  --panel: #101e30;
-  --line: rgba(148,163,184,.18);
-  --muted: #94a3b8;
-  --text: #f8fafc;
-  --gold: #facc15;
-  --green: #22c55e;
-  --yellow: #eab308;
-  --orange: #f97316;
-  --red: #ef4444;
+  --bg:#07111f;
+  --panel:#101e30;
+  --panel-light:#152a40;
+  --line:rgba(148,163,184,.18);
+  --muted:#94a3b8;
+  --text:#f8fafc;
+  --gold:#facc15;
+  --alert:#D97777;
+  --green:#22c55e;
+  --yellow:#eab308;
+  --orange:#f97316;
+  --red:#ef4444;
 }
 
 * {
-  box-sizing: border-box;
+  box-sizing:border-box;
+}
+
+html {
+  width:100%;
+  min-height:100%;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
 }
 
 body {
-  margin: 0;
-  background: radial-gradient(ellipse at top,#172a42 0,#07111f 52%);
-  color: var(--text);
-  font-family: Arial,Helvetica,sans-serif;
-  min-height: 100vh;
+  width:100%;
+  min-height:100vh;
+  margin:0;
+  overflow-x:hidden;
+  background:radial-gradient(ellipse at top,#172a42 0,#07111f 55%);
+  color:var(--text);
+  font-family:"Barlow",Arial,sans-serif;
 }
 
 .wrap {
-  max-width: 1180px;
-  margin: auto;
-  padding: 28px 20px 60px;
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  padding:28px 20px 55px;
 }
 
+/* HEADER */
+
 .topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  color:var(--muted);
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
 }
 
 .brand {
-  color: var(--gold);
+  color:var(--gold);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1rem;
+  font-weight:900;
+  letter-spacing:2px;
 }
 
 .connection {
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  padding: 7px 11px;
-  font-size: .65rem;
-  letter-spacing: .4px;
-  text-transform: none;
+  padding:7px 11px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  font-size:.65rem;
+  letter-spacing:.4px;
+  text-transform:none;
 }
 
 .connection.loading {
-  color: var(--yellow);
+  color:var(--yellow);
 }
 
 .connection.live {
-  color: #86efac;
-  border-color: rgba(34,197,94,.35);
+  color:#86efac;
+  border-color:rgba(34,197,94,.35);
 }
 
 .connection.error {
-  color: #fca5a5;
-  border-color: rgba(239,68,68,.35);
+  color:#fca5a5;
+  border-color:rgba(239,68,68,.35);
 }
 
-h1 {
-  font-size: clamp(2rem,5vw,3.2rem);
-  letter-spacing: -1.6px;
-  margin: 22px 0 8px;
+/* PAGE TITLE */
+
+.page-title {
+  margin:28px 0 8px;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:clamp(3rem,8vw,5.2rem);
+  font-weight:900;
+  letter-spacing:-1px;
+  line-height:.95;
+  text-transform:uppercase;
+}
+
+.page-title span {
+  color:var(--alert);
 }
 
 .sub {
-  color: var(--muted);
-  line-height: 1.55;
-  max-width: 760px;
-  margin: 0;
+  max-width:760px;
+  margin:12px 0 0;
+  color:var(--muted);
+  font-size:.9rem;
+  line-height:1.6;
 }
 
+/* ANIMATED HERO */
+
 .hero {
-  margin-top: 25px;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: linear-gradient(135deg,rgba(30,48,70,.96),rgba(12,24,40,.96));
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 20px;
-  align-items: center;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr);
+  gap:20px;
+  align-items:center;
+  min-height:190px;
+  margin-top:27px;
+  padding:25px;
+  border:1px solid rgba(148,163,184,.23);
+  border-left:4px solid var(--alert);
+  border-radius:16px;
+  background:linear-gradient(120deg,rgba(21,47,72,.98),rgba(7,19,34,.97));
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:radial-gradient(ellipse at 85% 100%,rgba(59,130,170,.18),transparent 55%);
+  pointer-events:none;
+}
+
+.hero-content {
+  position:relative;
+  z-index:2;
+  min-width:0;
 }
 
 .hero h2 {
-  font-size: 1rem;
-  color: var(--gold);
-  letter-spacing: 1px;
-  margin: 0 0 9px;
+  margin:0 0 10px;
+  color:var(--alert);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.55rem;
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
 }
 
 .hero p {
-  margin: 0;
-  color: #cbd5e1;
-  line-height: 1.5;
-  font-size: .88rem;
+  max-width:600px;
+  margin:0;
+  color:#cbd5e1;
+  font-size:.88rem;
+  line-height:1.65;
 }
 
 .hero-score {
-  text-align: center;
-  border-left: 1px solid var(--line);
-  padding: 8px 12px;
+  position:relative;
+  z-index:2;
+  padding:8px 12px;
+  border-left:1px solid var(--line);
+  text-align:center;
 }
 
 .hero-score strong {
-  display: block;
-  font-size: 2.2rem;
+  display:block;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:clamp(2.2rem,5vw,3.5rem);
+  font-weight:900;
+  line-height:1;
 }
 
 .hero-score span {
-  color: var(--muted);
-  font-size: .7rem;
-  letter-spacing: 1px;
+  display:block;
+  margin-top:8px;
+  color:var(--muted);
+  font-size:.68rem;
+  font-weight:800;
+  letter-spacing:1.5px;
 }
 
+/* BUBBLES */
+
+.bubble-field {
+  position:absolute;
+  z-index:1;
+  top:0;
+  right:0;
+  width:43%;
+  height:100%;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:.7;
+  mask-image:linear-gradient(to left,black 35%,transparent 100%);
+}
+
+.bubble {
+  position:absolute;
+  bottom:-25px;
+  width:9px;
+  height:9px;
+  border:1px solid rgba(186,230,253,.55);
+  border-radius:50%;
+  background:rgba(186,230,253,.08);
+  animation:bubble-rise linear infinite;
+}
+
+.bubble:nth-child(1) {
+  left:12%;
+  width:7px;
+  height:7px;
+  animation-duration:7s;
+  animation-delay:-2s;
+}
+
+.bubble:nth-child(2) {
+  left:27%;
+  width:12px;
+  height:12px;
+  animation-duration:9s;
+  animation-delay:-5s;
+}
+
+.bubble:nth-child(3) {
+  left:43%;
+  width:6px;
+  height:6px;
+  animation-duration:6s;
+  animation-delay:-1s;
+}
+
+.bubble:nth-child(4) {
+  left:59%;
+  width:10px;
+  height:10px;
+  animation-duration:8s;
+  animation-delay:-4s;
+}
+
+.bubble:nth-child(5) {
+  left:76%;
+  width:7px;
+  height:7px;
+  animation-duration:7.5s;
+  animation-delay:-3s;
+}
+
+.bubble:nth-child(6) {
+  left:91%;
+  width:13px;
+  height:13px;
+  animation-duration:10s;
+  animation-delay:-6s;
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform:translateY(0) translateX(0);
+    opacity:0;
+  }
+  12% {
+    opacity:.75;
+  }
+  50% {
+    transform:translateY(-100px) translateX(8px);
+  }
+  85% {
+    opacity:.45;
+  }
+  100% {
+    transform:translateY(-230px) translateX(-7px);
+    opacity:0;
+  }
+}
+
+/* SECTION HEADINGS */
+
 .section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 10px;
-  margin: 30px 0 13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:10px;
+  margin:32px 0 14px;
 }
 
 .section-head h2 {
-  margin: 0;
-  font-size: 1.05rem;
+  margin:0;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.5rem;
+  font-weight:800;
+  letter-spacing:.5px;
+  text-transform:uppercase;
 }
 
 .section-head span {
-  color: var(--muted);
-  font-size: .72rem;
+  color:var(--muted);
+  font-size:.72rem;
 }
 
+/* SCORING CATEGORIES */
+
 .criteria {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
 }
 
 .criterion {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 15px;
-  min-height: 125px;
-}
-
-.criterion b {
-  display: block;
-  font-size: .78rem;
-  line-height: 1.35;
-  margin: 9px 0 5px;
-}
-
-.criterion small {
-  color: var(--muted);
-  font-size: .68rem;
-  line-height: 1.4;
+  min-width:0;
+  min-height:130px;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:linear-gradient(145deg,#14263b,#0d1a2b);
 }
 
 .num {
-  color: var(--gold);
-  font-size: .65rem;
-  font-weight: 900;
-  letter-spacing: 1px;
+  color:var(--gold);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.85rem;
+  font-weight:900;
+  letter-spacing:1.2px;
 }
 
+.criterion b {
+  display:block;
+  margin:9px 0 6px;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.12rem;
+  font-weight:800;
+  line-height:1.25;
+  text-transform:uppercase;
+}
+
+.criterion small {
+  color:var(--muted);
+  font-size:.72rem;
+  line-height:1.5;
+}
+
+/* LEADERBOARD */
+
 .table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(16,30,48,.88);
+  width:100%;
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:rgba(16,30,48,.88);
+  -webkit-overflow-scrolling:touch;
 }
 
 table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 690px;
+  width:100%;
+  min-width:690px;
+  border-collapse:collapse;
 }
 
 th {
-  text-align: left;
-  color: var(--muted);
-  font-size: .65rem;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  padding: 13px 15px;
-  background: rgba(2,9,20,.32);
+  padding:14px 15px;
+  background:rgba(2,9,20,.38);
+  color:var(--muted);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:1.2px;
+  text-align:left;
+  text-transform:uppercase;
 }
 
 td {
-  padding: 13px 15px;
-  border-top: 1px solid var(--line);
-  font-size: .82rem;
+  padding:14px 15px;
+  border-top:1px solid var(--line);
+  color:#e2e8f0;
+  font-size:.84rem;
 }
 
-tr:hover td {
-  background: rgba(148,163,184,.035);
+tbody tr {
+  transition:background .15s ease;
+}
+
+tbody tr:hover {
+  background:rgba(148,163,184,.055);
 }
 
 .rank {
-  color: var(--muted);
-  width: 45px;
+  width:45px;
+  color:var(--muted);
+  font-family:"Barlow Condensed",sans-serif;
+  font-weight:700;
 }
 
 .team {
-  font-weight: 800;
+  color:var(--text);
+  font-weight:800;
 }
 
 .score {
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.05rem;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
 }
 
 .status {
-  font-size: .65rem;
-  font-weight: 900;
-  letter-spacing: .5px;
-  padding: 5px 8px;
-  border-radius: 99px;
-  display: inline-block;
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:99px;
+  font-size:.64rem;
+  font-weight:900;
+  letter-spacing:.5px;
+  white-space:nowrap;
 }
 
 .normal {
-  color: #86efac;
-  background: rgba(34,197,94,.12);
+  color:#86efac;
+  background:rgba(34,197,94,.12);
 }
 
 .monitor {
-  color: #fde047;
-  background: rgba(234,179,8,.12);
+  color:#fde047;
+  background:rgba(234,179,8,.12);
 }
 
 .elevated {
-  color: #fdba74;
-  background: rgba(249,115,22,.13);
+  color:#fdba74;
+  background:rgba(249,115,22,.13);
 }
 
 .review {
-  color: #fca5a5;
-  background: rgba(239,68,68,.13);
+  color:#fca5a5;
+  background:rgba(239,68,68,.13);
 }
 
+/* SCORE METERS */
+
 .bar {
-  height: 6px;
-  background: #26364a;
-  border-radius: 99px;
-  overflow: hidden;
-  min-width: 100px;
+  min-width:100px;
+  height:7px;
+  overflow:hidden;
+  border-radius:99px;
+  background:#26364a;
 }
 
 .fill {
-  height: 100%;
-  border-radius: 99px;
+  height:100%;
+  border-radius:inherit;
+  transition:width .6s ease;
 }
 
+/* MOBILE TEAM CARDS */
+
+.mobile-teams {
+  display:none;
+  gap:10px;
+}
+
+.mobile-team {
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:linear-gradient(145deg,#14263b,#0d1a2b);
+}
+
+.mobile-team-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.mobile-team-name {
+  min-width:0;
+  color:var(--text);
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.mobile-team-score {
+  flex:0 0 auto;
+  color:var(--text);
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:1.2rem;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.mobile-team-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+}
+
+.mobile-team .bar {
+  flex:1;
+  min-width:0;
+}
+
+.mobile-rank {
+  color:var(--muted);
+  font-family:"Barlow Condensed",sans-serif;
+  font-weight:800;
+}
+
+/* LEGEND */
+
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 13px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 15px;
+  margin-top:15px;
 }
 
 .legend span {
-  font-size: .67rem;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:.7rem;
 }
 
 .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+
+/* NOTE AND FOOTER */
+
+.note {
+  margin-top:23px;
+  padding:14px 16px;
+  border-left:3px solid var(--gold);
+  border-radius:0 8px 8px 0;
+  background:rgba(250,204,21,.055);
+  color:#cbd5e1;
+  font-size:.74rem;
+  line-height:1.6;
 }
 
 .empty {
-  font-size: .76rem;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.note {
-  margin-top: 22px;
-  padding: 13px 15px;
-  border-left: 3px solid var(--gold);
-  background: rgba(250,204,21,.055);
-  color: #cbd5e1;
-  font-size: .72rem;
-  line-height: 1.5;
+  color:var(--muted);
+  font-size:.78rem;
+  line-height:1.5;
 }
 
 footer {
-  text-align: center;
-  color: #64748b;
-  font-size: .65rem;
-  margin-top: 30px;
+  margin-top:32px;
+  color:#64748b;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-align:center;
 }
 
-@media(max-width:760px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
+/* TABLET */
 
-  .hero-score {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding-top: 16px;
+@media (min-width:600px) and (max-width:900px) {
+  .wrap {
+    padding-left:24px;
+    padding-right:24px;
   }
 
   .criteria {
-    grid-template-columns: 1fr;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .criterion:last-child {
+    grid-column:1/-1;
   }
 }
 
-@media(max-width:420px) {
+/* PHONE */
+
+@media (max-width:599px) {
   .wrap {
-    padding: 20px 13px 40px;
+    padding:18px 12px 36px;
   }
 
-  .criterion {
-    padding: 12px;
-    min-height: 110px;
+  .topline {
+    font-size:.65rem;
+  }
+
+  .connection {
+    font-size:.58rem;
+  }
+
+  .page-title {
+    font-size:clamp(3rem,13vw,4rem);
+  }
+
+  .hero {
+    grid-template-columns:1fr;
+    gap:16px;
+    padding:19px;
+  }
+
+  .hero p {
+    font-size:.82rem;
+  }
+
+  .hero-score {
+    padding:17px 8px 5px;
+    border-top:1px solid var(--line);
+    border-left:0;
+  }
+
+  .criteria {
+    grid-template-columns:1fr;
+  }
+
+  .criterion,
+  .criterion:last-child {
+    grid-column:auto;
+    min-height:auto;
   }
 
   .section-head {
-    align-items: start;
-    flex-direction: column;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .table-wrap {
+    display:none;
+  }
+
+  .mobile-teams {
+    display:grid;
+  }
+
+  .legend {
+    gap:10px 13px;
+  }
+
+  .note {
+    font-size:.7rem;
+  }
+
+  .bubble-field {
+    width:65%;
+    opacity:.48;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width:360px) {
+  .wrap {
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  .topline {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .page-title {
+    font-size:2.8rem;
+  }
+
+  .mobile-team {
+    padding:12px;
+  }
+
+  .mobile-team-score {
+    font-size:1.05rem;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
   }
 }
 </style>
@@ -364,7 +727,7 @@ footer {
     </span>
   </div>
 
-  <h1>Tanking Meter</h1>
+  <h1 class="page-title">TANK <span>WATCH</span></h1>
 
   <p class="sub">
     A season-long, evidence-based look at lineup decisions across all 14 teams.
@@ -373,7 +736,17 @@ footer {
   </p>
 
   <section class="hero">
-    <div>
+
+    <div class="bubble-field" aria-hidden="true">
+      <span class="bubble"></span>
+      <span class="bubble"></span>
+      <span class="bubble"></span>
+      <span class="bubble"></span>
+      <span class="bubble"></span>
+      <span class="bubble"></span>
+    </div>
+
+    <div class="hero-content">
       <h2>HOW THE INDEX WORKS</h2>
       <p>
         Each team begins at 0.0. The index increases only when an automated
@@ -387,6 +760,7 @@ footer {
       <strong>0.0–12.0</strong>
       <span>CUMULATIVE SEASON SCORE</span>
     </div>
+
   </section>
 
   <div class="section-head">
@@ -450,6 +824,10 @@ footer {
     </table>
   </div>
 
+  <div id="mobileTeams" class="mobile-teams">
+    <div class="empty">Connecting to Firebase…</div>
+  </div>
+
   <div class="legend">
     <span><i class="dot" style="background:var(--green)"></i>0–2 Normal</span>
     <span><i class="dot" style="background:var(--yellow)"></i>3–5 Monitor</span>
@@ -465,7 +843,7 @@ footer {
   </div>
 
   <footer>
-    TCWR DYNASTY • TANKING METER • LIVE FIRESTORE DATA
+    TCWR DYNASTY • TANK WATCH • LIVE FIRESTORE DATA
   </footer>
 
 </main>
@@ -495,6 +873,7 @@ const scoreboardRef = doc(db, "tankingMeter", "scoreboard");
 
 const statusEl = document.getElementById("connectionStatus");
 const rowsEl = document.getElementById("teamRows");
+const mobileEl = document.getElementById("mobileTeams");
 const metaEl = document.getElementById("seasonMeta");
 
 function safeText(value) {
@@ -538,6 +917,15 @@ function getLevel(score) {
   return ["Normal", "normal", "#22c55e"];
 }
 
+function getManagerName(team, index) {
+  return (
+    team.managerName ||
+    team.teamName ||
+    team.username ||
+    `Team ${team.rosterId ?? index + 1}`
+  );
+}
+
 function renderTeams(teams) {
   const sorted = [...teams].sort((a, b) =>
     teamScore(b) - teamScore(a) ||
@@ -546,108 +934,138 @@ function renderTeams(teams) {
   );
 
   if (!sorted.length) {
-    rowsEl.innerHTML = `
-      <tr>
-        <td colspan="5" class="empty">
-          The scoreboard document exists, but it contains no team records.
-        </td>
-      </tr>
-    `;
+    rowsEl.innerHTML =
+      '<tr><td colspan="5" class="empty">No team records are available.</td></tr>';
+
+    mobileEl.innerHTML =
+      '<div class="empty">No team records are available.</div>';
+
     return;
   }
 
+  // Desktop and tablet leaderboard.
   rowsEl.innerHTML = sorted.map((team, index) => {
     const score = teamScore(team);
     const [label, cls, color] = getLevel(score);
-
-    const name =
-      team.managerName ||
-      team.teamName ||
-      team.username ||
-      `Team ${team.rosterId ?? index + 1}`;
-
+    const name = getManagerName(team, index);
     const percentage = (score / 12) * 100;
 
     return `
       <tr>
         <td class="rank">${String(index + 1).padStart(2, "0")}</td>
-
         <td class="team">${safeText(name)}</td>
-
         <td class="score">${score.toFixed(1)} / 12</td>
-
         <td>
           <span class="status ${cls}">${label}</span>
         </td>
-
         <td>
           <div class="bar">
-            <div
-              class="fill"
-              style="width:${percentage}%;background:${color}"
-            ></div>
+            <div class="fill"
+                 style="width:${percentage}%;background:${color}">
+            </div>
           </div>
         </td>
       </tr>
     `;
   }).join("");
+
+  // Phone-friendly team cards.
+  mobileEl.innerHTML = sorted.map((team, index) => {
+    const score = teamScore(team);
+    const [label, cls, color] = getLevel(score);
+    const name = getManagerName(team, index);
+    const percentage = (score / 12) * 100;
+
+    return `
+      <article class="mobile-team">
+        <div class="mobile-team-top">
+          <div class="mobile-team-name">
+            <span class="mobile-rank">
+              ${String(index + 1).padStart(2, "0")}.
+            </span>
+            ${safeText(name)}
+          </div>
+
+          <div class="mobile-team-score">
+            ${score.toFixed(1)} / 12
+          </div>
+        </div>
+
+        <div class="mobile-team-bottom">
+          <span class="status ${cls}">${label}</span>
+
+          <div class="bar">
+            <div class="fill"
+                 style="width:${percentage}%;background:${color}">
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-onSnapshot(
-  scoreboardRef,
-
-  snapshot => {
-    if (!snapshot.exists()) {
-      statusEl.textContent = "Scoreboard document not found";
-      statusEl.className = "connection error";
-
-      rowsEl.innerHTML = `
-        <tr>
-          <td colspan="5" class="empty">
-            Firebase is connected, but tankingMeter/scoreboard does not exist.
-          </td>
-        </tr>
-      `;
-
-      metaEl.textContent = "Scoreboard unavailable";
-      return;
-    }
-
-    const data = snapshot.data();
-    const teams = Array.isArray(data.teams) ? data.teams : [];
-
-    const season = data.season ?? "—";
-    const week = data.completedThroughWeek ?? "—";
-    const teamCount = data.teamCount ?? teams.length;
-
-    metaEl.textContent =
-      `Season ${season} · Through Week ${week} · ${teamCount} teams`;
-
-    statusEl.textContent = "LIVE · FIRESTORE CONNECTED";
-    statusEl.className = "connection live";
-
-    renderTeams(teams);
-  },
-
-  error => {
-    console.error("Tanking Meter Firestore read failed:", error);
-
-    statusEl.textContent = "Unable to read live scoreboard";
+onSnapshot(scoreboardRef, snapshot => {
+  if (!snapshot.exists()) {
+    statusEl.textContent = "Scoreboard document not found";
     statusEl.className = "connection error";
 
     rowsEl.innerHTML = `
       <tr>
         <td colspan="5" class="empty">
-          Unable to load the scoreboard. Check the browser console and
-          Firestore read permissions.
-          (${safeText(error.code || error.message)})
+          Firebase is connected, but tankingMeter/scoreboard does not exist.
         </td>
       </tr>
     `;
 
+    mobileEl.innerHTML =
+      '<div class="empty">The scoreboard document was not found.</div>';
+
     metaEl.textContent = "Scoreboard unavailable";
+    return;
   }
-);
+
+  const data = snapshot.data() || {};
+
+  const teams = Array.isArray(data.teams)
+    ? data.teams
+    : [];
+
+  const season = data.season ?? "—";
+  const week = data.completedThroughWeek ?? "—";
+  const teamCount = data.teamCount ?? teams.length;
+
+  metaEl.textContent =
+    `Season ${season} · Through Week ${week} · ${teamCount} teams`;
+
+  statusEl.textContent = "LIVE · FIRESTORE CONNECTED";
+  statusEl.className = "connection live";
+
+  renderTeams(teams);
+
+}, error => {
+  console.error("Tanking Meter Firestore read failed:", error);
+
+  statusEl.textContent = "Unable to read live scoreboard";
+  statusEl.className = "connection error";
+
+  rowsEl.innerHTML = `
+    <tr>
+      <td colspan="5" class="empty">
+        Unable to load the scoreboard. Check Firestore read permissions.
+        (${safeText(error.code || error.message)})
+      </td>
+    </tr>
+  `;
+
+  mobileEl.innerHTML = `
+    <div class="empty">
+      Unable to load the scoreboard. Please refresh the page.
+    </div>
+  `;
+
+  metaEl.textContent = "Scoreboard unavailable";
+});
 </script>
 
 </body>

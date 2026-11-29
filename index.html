@@ -445,6 +445,12 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
 /* =========================================================
    TANK WATCH — MATCHES THE LIVE LEAGUE WATCH STORIES
    ========================================================= */
+.tank-fish {
+    display: inline-block;
+    transform: rotate(180deg);
+    margin-right: 4px;
+}
+
 .tcwr-tank-watch-link {
     display:block;
     color:inherit;
@@ -1232,9 +1238,7 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
 
             <!-- CLIMBER OF THE WEEK -->
             <div id="climber-of-week-container">
-                <p style="text-align:center; color:#94a3b8; padding:16px; font-size:0.8rem;">
-                    Calculating Climber of the Week...
-                </p>
+            
             </div>
 
             <!-- EXISTING LEAGUE BULLETIN -->
@@ -5197,7 +5201,7 @@ function initializeTankWatchAlert() {
                     <a class="tcwr-tank-watch-link" href="tankingmeter.html"
                        aria-label="Open Tanking Meter for ${safeManagerName}">
                         <article class="tcwr-story tank-watch">
-                            <div class="tcwr-story-title">  TANK WATCH</div>
+                            <div class="tcwr-story-title"><span class="tank-fish">🐟</span> TANK WATCH</div>
                             <div class="tcwr-story-main">${safeManagerName}</div>
                             <div class="tcwr-story-sub">${leader.score.toFixed(1)} / 12</div>
                             <div class="tcwr-tank-meter" aria-label="Tanking score ${leader.score.toFixed(1)} out of 12">

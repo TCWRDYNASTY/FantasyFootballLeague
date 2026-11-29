@@ -4871,7 +4871,7 @@ fetchStandings();
 </script>
 </body>
 </html>
-</head>
+
 
 <body class="body">
 
@@ -4881,9 +4881,9 @@ fetchStandings();
     <a href="tankingmeter.html">Tank Watch</a>
     <a href="rookiedraftcountdown.html">Draft Lottery</a>
     <a href="Bylaws.html">Constitution</a>
-    <a href="contactcommish.html?v=5">Contact Commish</a>
-    <a href="#" onclick="openLeagueChat(); return false;">League Chat</a>
-    <a href="https://sleeper.com/leagues/1180908151502815232/matchup">Sleeper</a>
+<a href="contactcommish.html?v=5">Contact Commish</a>
+<a href="#" onclick="openLeagueChat(); return false;">League Chat</a>
+<a href="https://sleeper.com/leagues/1180908151502815232/matchup">Sleeper</a>
 </nav>
 </div>
 
@@ -4956,15 +4956,6 @@ fetchStandings();
         <div class="column-title">League Bulletin</div>
 
         <div class="column-container">
-
-            <!-- CLIMBER OF THE WEEK -->
-            <div id="climber-of-week-container">
-                <p style="text-align:center; color:#94a3b8; padding:16px; font-size:0.8rem;">
-                    Calculating Climber of the Week...
-                </p>
-            </div>
-
-            <!-- EXISTING LEAGUE BULLETIN -->
             <div id="bulletin-display">
                 <p style="text-align:center; color:#94a3b8; padding:20px; font-size:0.8rem;">
                     Fetching latest league news...
@@ -5225,26 +5216,6 @@ function ensureLeagueBulletinShell() {
 
             .tcwr-story.blue .tcwr-story-title {
                 color:#38bdf8;
-            }
-
-            /* CLIMBER OF THE WEEK */
-            .tcwr-story.climber-of-week {
-                border-left:4px solid #4ade80;
-                background:linear-gradient(110deg,rgba(74,222,128,.12),rgba(2,9,20,.30));
-            }
-
-            .tcwr-story.climber-of-week .tcwr-story-title {
-                color:#4ade80;
-            }
-
-            .tcwr-climber-movement {
-                display:inline-flex;
-                align-items:center;
-                gap:6px;
-                margin-top:8px;
-                color:#4ade80;
-                font-size:.78rem;
-                font-weight:900;
             }
 
             .tcwr-story.purple {
@@ -7327,322 +7298,6 @@ async function updateAutomatedBulletinFromScoreboard(
 
 
 /* =========================================================
-   CLIMBER OF THE WEEK
-   ========================================================= */
-
-/*
-    The site does not store weekly standings snapshots. Reconstruct each
-    week's standings from Sleeper's official weekly matchup results.
-
-    Ranking matches the League Standings table:
-    1. Winning percentage
-    2. Total points scored
-    3. Sleeper roster ID for a stable final ordering
-
-    Weekly winner tie-breaks:
-    1. Most places gained in the standings
-    2. Best weekly point differential
-    3. Most points scored that week
-    4. Alphabetical manager name
-*/
-let latestClimberStoryHtml = "";
-let climberStoryCacheWeek = null;
-let climberStoryCachePromise = null;
-
-function getClimberManagerName(roster, userLookup) {
-    const rawName = userLookup[roster.owner_id] || `Team ${roster.roster_id}`;
-    return String(rawName).replace("@", "").trim();
-}
-
-function buildClimberStandings(rosters, weeklyMatchupsByWeek, throughWeek, userLookup) {
-    const standings = new Map();
-
-    rosters.forEach(roster => {
-        standings.set(Number(roster.roster_id), {
-            rosterId: Number(roster.roster_id),
-            managerName: getClimberManagerName(roster, userLookup),
-            wins: 0,
-            losses: 0,
-            ties: 0,
-            pointsFor: 0
-        });
-    });
-
-    for (let week = 1; week <= throughWeek; week++) {
-        const matchups = weeklyMatchupsByWeek[week];
-        if (!Array.isArray(matchups)) {
-            throw new Error(`Week ${week} matchup data is unavailable.`);
-        }
-
-        const groups = new Map();
-
-        matchups.forEach(matchup => {
-            const rosterId = Number(matchup.roster_id);
-            const team = standings.get(rosterId);
-            if (!team) return;
-
-            const points = Number(matchup.points);
-            if (!Number.isFinite(points)) return;
-
-            team.pointsFor += points;
-
-            if (matchup.matchup_id == null) return;
-            const matchupId = String(matchup.matchup_id);
-            if (!groups.has(matchupId)) groups.set(matchupId, []);
-            groups.get(matchupId).push({
-                rosterId,
-                points
-            });
-        });
-
-        groups.forEach(pair => {
-            if (pair.length < 2) return;
-
-            const [teamA, teamB] = pair;
-            const standingA = standings.get(teamA.rosterId);
-            const standingB = standings.get(teamB.rosterId);
-            if (!standingA || !standingB) return;
-
-            if (teamA.points > teamB.points) {
-                standingA.wins++;
-                standingB.losses++;
-            } else if (teamB.points > teamA.points) {
-                standingB.wins++;
-                standingA.losses++;
-            } else {
-                standingA.ties++;
-                standingB.ties++;
-            }
-        });
-    }
-
-    return [...standings.values()]
-        .map(team => {
-            const games = team.wins + team.losses + team.ties;
-            return {
-                ...team,
-                winPct: games > 0
-                    ? (team.wins + team.ties * 0.5) / games
-                    : 0
-            };
-        })
-        .sort((a, b) =>
-            b.winPct - a.winPct ||
-            b.pointsFor - a.pointsFor ||
-            a.rosterId - b.rosterId
-        )
-        .map((team, index) => ({
-            ...team,
-            rank: index + 1
-        }));
-}
-
-async function calculateClimberOfWeek(week) {
-    if (!Number.isInteger(week) || week < 1) {
-        return null;
-    }
-
-    if (week === 1) {
-        return {
-            week,
-            unavailable: true,
-            message: "Standings movement begins after Week 1."
-        };
-    }
-
-    const [users, rosters] = await Promise.all([
-        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/users`),
-        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/rosters`)
-    ]);
-
-    const userLookup = Object.fromEntries(
-        users.map(user => [user.user_id, user.display_name || "Unknown"])
-    );
-
-    const weeklyMatchupsByWeek = {};
-    const weeks = Array.from({ length: week }, (_, index) => index + 1);
-
-    const matchupResults = await Promise.all(
-        weeks.map(async historicalWeek => ({
-            week: historicalWeek,
-            matchups: await fetchJson(
-                `https://api.sleeper.app/v1/league/${leagueId}/matchups/${historicalWeek}`
-            )
-        }))
-    );
-
-    matchupResults.forEach(result => {
-        if (!matchupWeekHasScoring(result.matchups)) {
-            throw new Error(`Week ${result.week} does not have complete scoring data.`);
-        }
-        weeklyMatchupsByWeek[result.week] = result.matchups;
-    });
-
-    const standingsBefore = buildClimberStandings(
-        rosters,
-        weeklyMatchupsByWeek,
-        week - 1,
-        userLookup
-    );
-
-    const standingsAfter = buildClimberStandings(
-        rosters,
-        weeklyMatchupsByWeek,
-        week,
-        userLookup
-    );
-
-    const beforeByRoster = new Map(
-        standingsBefore.map(team => [team.rosterId, team])
-    );
-
-    const weeklyResults = new Map();
-    const groups = new Map();
-
-    weeklyMatchupsByWeek[week].forEach(matchup => {
-        if (matchup.matchup_id == null) return;
-        const matchupId = String(matchup.matchup_id);
-        if (!groups.has(matchupId)) groups.set(matchupId, []);
-        groups.get(matchupId).push({
-            rosterId: Number(matchup.roster_id),
-            points: Number(matchup.points) || 0
-        });
-    });
-
-    groups.forEach(pair => {
-        if (pair.length < 2) return;
-        const [teamA, teamB] = pair;
-        weeklyResults.set(teamA.rosterId, {
-            points: teamA.points,
-            margin: teamA.points - teamB.points
-        });
-        weeklyResults.set(teamB.rosterId, {
-            points: teamB.points,
-            margin: teamB.points - teamA.points
-        });
-    });
-
-    const climbers = standingsAfter.map(team => {
-        const previous = beforeByRoster.get(team.rosterId);
-        const weeklyResult = weeklyResults.get(team.rosterId) || {
-            points: 0,
-            margin: 0
-        };
-
-        return {
-            ...team,
-            previousRank: previous?.rank ?? team.rank,
-            placesGained: (previous?.rank ?? team.rank) - team.rank,
-            weeklyPoints: weeklyResult.points,
-            weeklyMargin: weeklyResult.margin
-        };
-    });
-
-    const winner = climbers
-        .filter(team => team.placesGained > 0)
-        .sort((a, b) =>
-            b.placesGained - a.placesGained ||
-            b.weeklyMargin - a.weeklyMargin ||
-            b.weeklyPoints - a.weeklyPoints ||
-            a.managerName.localeCompare(b.managerName)
-        )[0];
-
-    if (!winner) {
-        return {
-            week,
-            noMovement: true,
-            message: "No team moved up in the standings this week."
-        };
-    }
-
-    return {
-        week,
-        winner,
-        tiedMovementCount: climbers.filter(
-            team => team.placesGained === winner.placesGained
-        ).length
-    };
-}
-
-async function loadClimberOfWeekStory(week) {
-    if (!Number.isInteger(week) || week < 1) {
-        latestClimberStoryHtml = `
-            <article class="tcwr-story climber-of-week">
-                <div class="tcwr-story-title"> 🧗 CLIMBING</div>
-                <div class="tcwr-story-main">Waiting for completed Week 1 results.</div>
-                <div class="tcwr-story-sub">The first standings climb will be calculated after Week 1.</div>
-            </article>
-        `;
-        return latestClimberStoryHtml;
-    }
-
-    if (climberStoryCacheWeek === week && climberStoryCachePromise) {
-        return climberStoryCachePromise;
-    }
-
-    climberStoryCacheWeek = week;
-    climberStoryCachePromise = (async () => {
-        try {
-            const result = await calculateClimberOfWeek(week);
-
-            if (result?.unavailable) {
-                return `
-                    <article class="tcwr-story climber-of-week">
-                        <div class="tcwr-story-title"> 🧗 CLIMBING</div>
-                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
-                        <div class="tcwr-story-sub">A weekly standings comparison will be available after this week.</div>
-                    </article>
-                `;
-            }
-
-            if (result?.noMovement) {
-                return `
-                    <article class="tcwr-story climber-of-week">
-                        <div class="tcwr-story-title"> 🧗 CLIMBER OF THE WEEK • WEEK ${week}</div>
-                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
-                        <div class="tcwr-story-sub">Every team's standings position remained unchanged.</div>
-                    </article>
-                `;
-            }
-
-            const winner = result.winner;
-            const manager = winner.managerName.startsWith("@")
-                ? winner.managerName
-                : `@${winner.managerName}`;
-            const tieNote = result.tiedMovementCount > 1
-                ? " • Winner decided by weekly point differential, then points scored, then alphabetical order"
-                : "";
-
-            return `
-                <article class="tcwr-story climber-of-week">
-                    <div class="tcwr-story-title">🧗 CLIMBER OF THE WEEK • WEEK ${week}</div>
-                    <div class="tcwr-story-main">${escapeBulletinHtml(manager)}</div>
-                    <div class="tcwr-climber-movement">▲ ${winner.placesGained} ${winner.placesGained === 1 ? "PLACE" : "PLACES"} IN THE STANDINGS</div>
-                    <div class="tcwr-story-sub">
-                        Moved from #${winner.previousRank} to #${winner.rank}
-                        • ${winner.weeklyPoints.toFixed(1)} points
-                        • ${winner.weeklyMargin >= 0 ? "+" : ""}${winner.weeklyMargin.toFixed(1)} weekly margin${escapeBulletinHtml(tieNote)}
-                    </div>
-                </article>
-            `;
-        } catch (error) {
-            console.error(`Climber of the Week calculation failed for Week ${week}:`, error);
-            return `
-                <article class="tcwr-story climber-of-week">
-                    <div class="tcwr-story-title">📈 CLIMBER OF THE WEEK • WEEK ${week}</div>
-                    <div class="tcwr-story-main">Standings movement temporarily unavailable.</div>
-                    <div class="tcwr-story-sub">Sleeper's completed weekly matchup data could not be loaded.</div>
-                </article>
-            `;
-        }
-    })();
-
-    latestClimberStoryHtml = await climberStoryCachePromise;
-    return latestClimberStoryHtml;
-}
-
-
-/* =========================================================
    LIVE LEAGUE WATCH
    ========================================================= */
 
@@ -7763,9 +7418,6 @@ function renderLiveLeagueWatch(
         </div>
 
         ${stories}
-        <div id="climber-of-week-story-slot" aria-live="polite">
-            ${latestClimberStoryHtml}
-        </div>
         <div id="tank-watch-story-slot" aria-live="polite">
             ${latestTankWatchStoryHtml}
         </div>
@@ -7898,15 +7550,6 @@ async function loadLiveBulletinWeek(week) {
                 rosters,
                 stats
             );
-
-        await loadClimberOfWeekStory(latestCompletedAwardsWeek);
-
-        if (
-            requestToken !==
-            bulletinRequestToken
-        ) {
-            return;
-        }
 
         renderLiveLeagueWatch(
             analyzed,
@@ -8919,7 +8562,7 @@ function initializeTankWatchAlert() {
                     <a class="tcwr-tank-watch-link" href="tankingmeter.html"
                        aria-label="Open Tanking Meter for ${safeManagerName}">
                         <article class="tcwr-story tank-watch">
-                            <div class="tcwr-story-title">  TANK WATCH</div>
+                            <div class="tcwr-story-title">TANK WATCH</div>
                             <div class="tcwr-story-main">${safeManagerName}</div>
                             <div class="tcwr-story-sub">${leader.score.toFixed(1)} / 12</div>
                             <div class="tcwr-tank-meter" aria-label="Tanking score ${leader.score.toFixed(1)} out of 12">

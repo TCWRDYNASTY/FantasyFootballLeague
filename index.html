@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;600;700;900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
 <style>
+<style>
 :root {
   --navy-950:#020914;
   --navy-900:#061426;
@@ -397,6 +398,52 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
 }
 
 /* =========================================================
+   CLIMBER OF THE WEEK — POSITIVE LEAGUE HIGHLIGHT
+   ========================================================= */
+.tcwr-climber-link{
+  display:block;
+  color:inherit;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.tcwr-story.climber-of-week{
+  border-left:4px solid var(--green-400);
+  background:linear-gradient(110deg,rgba(74,222,128,.12),rgba(2,9,20,.30));
+}
+.tcwr-climber-link:focus-visible{
+  outline:2px solid var(--green-400);
+  outline-offset:-3px;
+}
+.tcwr-story.climber-of-week .tcwr-story-title{
+  color:var(--green-400);
+}
+.tcwr-story.climber-of-week .tcwr-story-main{
+  color:#fff;
+}
+.tcwr-story.climber-of-week .tcwr-story-sub{
+  color:var(--muted);
+}
+.tcwr-climber-movement{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  color:var(--green-400);
+  font-size:.9rem;
+  font-weight:900;
+}
+.tcwr-climber-rank-change{
+  color:var(--green-400);
+  font-weight:900;
+}
+.tcwr-climber-result{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:700;
+}
+
+/* =========================================================
    TANK WATCH — MATCHES THE LIVE LEAGUE WATCH STORIES
    ========================================================= */
 .tcwr-tank-watch-link {
@@ -675,315 +722,315 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
     scroll-behavior:auto!important;
   }
 }
-    /* =========================================================
-       END-OF-SEASON CHAMPION / AWARDS
-       ========================================================= */
-    @media (max-width:650px) {
-        #scoreboard-container {
-            overflow:visible !important;
-        }
 
-        #scoreboard-container > .tcwr-scoreboard-main-card {
-            padding:18px 14px !important;
-            margin-bottom:14px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation {
-            display:block !important;
-            width:100% !important;
-            min-width:0 !important;
-            box-sizing:border-box !important;
-            padding:13px 12px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation > div {
-            gap:7px !important;
-            font-size:.75rem !important;
-            line-height:1.4 !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) {
-            gap:7px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:first-child > div:nth-child(2),
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:last-child > div:nth-child(2) {
-            font-size:.78rem !important;
-            line-height:1.15 !important;
-            overflow-wrap:anywhere !important;
-            word-break:break-word !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) {
-            grid-template-columns:repeat(2,minmax(0,1fr)) !important;
-            gap:8px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div {
-            min-width:0 !important;
-            padding:10px 9px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div > div:first-child {
-            font-size:.60rem !important;
-            line-height:1.25 !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div > div:nth-child(2) {
-            font-size:.78rem !important;
-            line-height:1.18 !important;
-            overflow-wrap:anywhere !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) {
-            flex-wrap:wrap !important;
-            font-size:.60rem !important;
-            line-height:1.35 !important;
-            margin-top:12px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) span {
-            max-width:48% !important;
-        }
-
-        .tcwr-rivalry-card {
-            margin-top:0 !important;
-        }
+/* =========================================================
+   END-OF-SEASON CHAMPION / AWARDS
+   ========================================================= */
+@media (max-width:650px) {
+    #scoreboard-container {
+        overflow:visible !important;
     }
 
-    @media (max-width:430px) {
-        #scoreboard-container > .tcwr-scoreboard-main-card {
-            padding:16px 11px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) {
-            gap:5px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:nth-child(2) {
-            font-size:.72rem !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:first-child > div:nth-child(2),
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:last-child > div:nth-child(2) {
-            font-size:.70rem !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation > div {
-            font-size:.72rem !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) {
-            display:grid !important;
-            grid-template-columns:1fr 1fr !important;
-            gap:8px !important;
-        }
-
-        #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) span {
-            max-width:none !important;
-        }
+    #scoreboard-container > .tcwr-scoreboard-main-card {
+        padding:18px 14px !important;
+        margin-bottom:14px !important;
     }
 
-    .tcwr-champion-card,.tcwr-year-end-card{width:100%;box-sizing:border-box;overflow:hidden;color:#fff;background:linear-gradient(145deg,rgba(30,41,59,.98),rgba(15,23,42,.98));border:1px solid rgba(148,163,184,.22);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
-    .tcwr-champion-header,.tcwr-year-end-header{padding:14px 16px;text-align:center;color:#facc15;font-size:.82rem;font-weight:900;letter-spacing:1.15px;border-bottom:1px solid rgba(148,163,184,.16)}
-    .tcwr-champion-content{padding:34px 20px 38px;text-align:center}
-    .tcwr-champion-trophy{display:block;width:min(190px,60%);max-height:170px;object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
-    .tcwr-champion-trophy-fallback{font-size:44px;margin-bottom:12px}
-    .tcwr-champion-congrats{color:#facc15;font-size:.75rem;font-weight:900;letter-spacing:2px;margin-bottom:12px}
-    .tcwr-champion-name{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.4rem,6vw,3.5rem);line-height:1;font-weight:700;font-style:italic;letter-spacing:.5px;margin-bottom:10px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-    .tcwr-champion-team{color:#cbd5e1;font-size:.9rem;font-weight:700;font-style:italic;margin-bottom:22px;overflow-wrap:anywhere}
-    .tcwr-champion-label{color:#94a3b8;font-size:.62rem;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
-    .tcwr-year-end-subheader{padding:9px 14px;text-align:center;color:#94a3b8;font-size:.56rem;font-weight:800;letter-spacing:1.25px;text-transform:uppercase;border-bottom:1px solid rgba(148,163,184,.12)}
-    .tcwr-year-end-award{padding:12px 14px;border-bottom:1px solid rgba(148,163,184,.13);border-left:4px solid #facc15}
-    .tcwr-year-end-award:last-child{border-bottom:0}
-    .tcwr-year-end-award-title{margin:0 0 4px;font-size:.60rem;font-weight:900;letter-spacing:.72px;text-transform:uppercase}
-    .tcwr-year-end-award-winner{color:#fff;font-family:"Montserrat","Inter",sans-serif;font-size:.86rem;font-weight:700;line-height:1.28;overflow-wrap:anywhere}
-    .tcwr-year-end-award-detail{margin-top:3px;color:#94a3b8;font-size:.60rem;font-weight:600;line-height:1.35}
-    .tcwr-year-end-award.manager{border-left-color:#facc15}.tcwr-year-end-award.manager .tcwr-year-end-award-title{color:#facc15}
-    .tcwr-year-end-award.improved{border-left-color:#a78bfa}.tcwr-year-end-award.improved .tcwr-year-end-award-title{color:#c4b5fd}
-    .tcwr-year-end-award.game{border-left-color:#fb923c}.tcwr-year-end-award.game .tcwr-year-end-award-title{color:#fb923c}
-    .tcwr-year-end-award.player{border-left-color:#60a5fa}.tcwr-year-end-award.player .tcwr-year-end-award-title{color:#60a5fa}
-    @media(max-width:540px){.tcwr-champion-content{padding:28px 16px 32px}.tcwr-champion-trophy{width:min(160px,58%);max-height:145px}}
-
-    /* =========================================================
-       SEASONAL CENTER-SCREEN EXPERIENCE
-       ========================================================= */
-    .tcwr-recap-coming-card{
-        width:100%;
-        min-height:520px;
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        padding:48px 26px;
-        text-align:center;
-        border:1px solid rgba(255,213,107,.24);
-        border-radius:20px;
-        background:
-            radial-gradient(circle at 50% 18%,rgba(248,169,61,.16),transparent 34%),
-            linear-gradient(145deg,rgba(30,41,59,.98),rgba(7,20,35,.98));
-        box-shadow:0 18px 44px rgba(0,0,0,.34);
-    }
-    .tcwr-recap-coming-kicker{
-        margin-bottom:14px;
-        color:#f8a93d;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:.82rem;
-        font-weight:900;
-        letter-spacing:.18em;
-        text-transform:uppercase;
-    }
-    .tcwr-recap-coming-title{
-        margin:0;
-        color:#ffd56b;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:clamp(3rem,7vw,5.8rem);
-        line-height:.9;
-        font-weight:900;
-        letter-spacing:.02em;
-        text-transform:uppercase;
-        text-shadow:0 8px 30px rgba(0,0,0,.4);
-    }
-    .tcwr-recap-coming-date{
-        margin:22px 0 0;
-        color:#fff;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:clamp(1.3rem,3vw,2rem);
-        font-weight:900;
-        letter-spacing:.1em;
-        text-transform:uppercase;
-    }
-    .tcwr-recap-coming-copy{
-        max-width:560px;
-        margin:14px auto 0;
-        color:#a8bdd2;
-        font-size:.82rem;
-        font-weight:700;
-        line-height:1.6;
-        letter-spacing:.03em;
-    }
-    .tcwr-recap-tv-image{
-        position:absolute;
-        inset:0;
-        z-index:1;
-        width:100%;
-        height:100%;
-        display:block;
-        object-fit:cover;
-    }
-    .tcwr-recap-tv-screen{
-        position:absolute;
-        z-index:2;
-        left:8.25%;
-        top:11.2%;
-        width:75.15%;
-        height:75.5%;
-        overflow:hidden;
-        border-radius:8% 8% 9% 9% / 8% 8% 9% 9%;
-        background:#000;
-        box-shadow:inset 0 0 28px rgba(0,0,0,.65);
-    }
-    .tcwr-recap-tv-screen iframe{
-        width:100%;
-        height:100%;
-        display:block;
-        border:0;
-    }
-    .tcwr-recap-tv-fallback-link{
-        position:absolute;
-        left:8.25%;
-        bottom:5.2%;
-        z-index:3;
-        color:rgba(255,255,255,.7);
-        font-size:.55rem;
-        font-weight:800;
-        letter-spacing:.08em;
-        text-transform:uppercase;
-        text-decoration:none;
-    }
-    .tcwr-recap-tv-fallback-link:hover{color:#ffd56b}
-    .tcwr-offseason-card{
-        width:100%;
-        min-height:520px;
-        padding:30px 24px 34px;
-        text-align:center;
-        border:1px solid rgba(69,168,239,.22);
-        border-radius:20px;
-        background:
-            radial-gradient(circle at 50% 0%,rgba(35,134,216,.18),transparent 38%),
-            linear-gradient(145deg,rgba(20,57,92,.76),rgba(4,18,33,.96));
-        box-shadow:0 18px 44px rgba(0,0,0,.34);
-    }
-    .tcwr-offseason-kicker{
-        color:#79d8ff;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:.82rem;
-        font-weight:900;
-        letter-spacing:.18em;
-        text-transform:uppercase;
-    }
-    .tcwr-offseason-title{
-        margin:8px 0 0;
-        color:#fff;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:clamp(2.6rem,6vw,5rem);
-        line-height:.9;
-        font-weight:900;
-        letter-spacing:.02em;
-        text-transform:uppercase;
-    }
-    .tcwr-offseason-target{
-        margin:12px 0 26px;
-        color:#ffd56b;
-        font-family:"Barlow Condensed",sans-serif;
-        font-size:1.05rem;
-        font-weight:900;
-        letter-spacing:.12em;
-        text-transform:uppercase;
-    }
-    .tcwr-offseason-grid{
-        display:grid;
-        grid-template-columns:repeat(4,minmax(0,1fr));
-        gap:12px;
-        max-width:720px;
-        margin:0 auto;
-    }
-    .tcwr-offseason-unit{
-        min-width:0;
-        padding:18px 8px;
-        border:1px solid rgba(142,205,255,.18);
-        border-radius:12px;
-        background:rgba(2,9,20,.42);
-    }
-    .tcwr-offseason-number{
-        color:#ffd56b;
-        font-size:clamp(1.65rem,4vw,2.8rem);
-        line-height:1;
-        font-weight:900;
-        font-variant-numeric:tabular-nums;
-    }
-    .tcwr-offseason-label{
-        margin-top:8px;
-        color:#8fa8bd;
-        font-size:.62rem;
-        font-weight:900;
-        letter-spacing:.12em;
-        text-transform:uppercase;
-    }
-    .tcwr-offseason-note{
-        margin:24px 0 0;
-        color:#a8bdd2;
-        font-size:.74rem;
-        font-weight:700;
-        line-height:1.5;
-        letter-spacing:.04em;
-        text-transform:uppercase;
+    #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation {
+        display:block !important;
+        width:100% !important;
+        min-width:0 !important;
+        box-sizing:border-box !important;
+        padding:13px 12px !important;
     }
 
-    /* =========================================================
+    #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation > div {
+        gap:7px !important;
+        font-size:.75rem !important;
+        line-height:1.4 !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) {
+        gap:7px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:first-child > div:nth-child(2),
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:last-child > div:nth-child(2) {
+        font-size:.78rem !important;
+        line-height:1.15 !important;
+        overflow-wrap:anywhere !important;
+        word-break:break-word !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) {
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:8px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div {
+        min-width:0 !important;
+        padding:10px 9px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div > div:first-child {
+        font-size:.60rem !important;
+        line-height:1.25 !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(4) > div > div:nth-child(2) {
+        font-size:.78rem !important;
+        line-height:1.18 !important;
+        overflow-wrap:anywhere !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) {
+        flex-wrap:wrap !important;
+        font-size:.60rem !important;
+        line-height:1.35 !important;
+        margin-top:12px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) span {
+        max-width:48% !important;
+    }
+
+    .tcwr-rivalry-card {
+        margin-top:0 !important;
+    }
+}
+
+@media (max-width:430px) {
+    #scoreboard-container > .tcwr-scoreboard-main-card {
+        padding:16px 11px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) {
+        gap:5px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:nth-child(2) {
+        font-size:.72rem !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:first-child > div:nth-child(2),
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(3) > div:last-child > div:nth-child(2) {
+        font-size:.70rem !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card .tcwr-scoreboard-explanation > div {
+        font-size:.72rem !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) {
+        display:grid !important;
+        grid-template-columns:1fr 1fr !important;
+        gap:8px !important;
+    }
+
+    #scoreboard-container > .tcwr-scoreboard-main-card > div:nth-child(6) span {
+        max-width:none !important;
+    }
+}
+
+.tcwr-champion-card,.tcwr-year-end-card{width:100%;box-sizing:border-box;overflow:hidden;color:#fff;background:linear-gradient(145deg,rgba(30,41,59,.98),rgba(15,23,42,.98));border:1px solid rgba(148,163,184,.22);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.tcwr-champion-header,.tcwr-year-end-header{padding:14px 16px;text-align:center;color:#facc15;font-size:.82rem;font-weight:900;letter-spacing:1.15px;border-bottom:1px solid rgba(148,163,184,.16)}
+.tcwr-champion-content{padding:34px 20px 38px;text-align:center}
+.tcwr-champion-trophy{display:block;width:min(190px,60%);max-height:170px;object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.tcwr-champion-trophy-fallback{font-size:44px;margin-bottom:12px}
+.tcwr-champion-congrats{color:#facc15;font-size:.75rem;font-weight:900;letter-spacing:2px;margin-bottom:12px}
+.tcwr-champion-name{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.4rem,6vw,3.5rem);line-height:1;font-weight:700;font-style:italic;letter-spacing:.5px;margin-bottom:10px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tcwr-champion-team{color:#cbd5e1;font-size:.9rem;font-weight:700;font-style:italic;margin-bottom:22px;overflow-wrap:anywhere}
+.tcwr-champion-label{color:#94a3b8;font-size:.62rem;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.tcwr-year-end-subheader{padding:9px 14px;text-align:center;color:#94a3b8;font-size:.56rem;font-weight:800;letter-spacing:1.25px;text-transform:uppercase;border-bottom:1px solid rgba(148,163,184,.12)}
+.tcwr-year-end-award{padding:12px 14px;border-bottom:1px solid rgba(148,163,184,.13);border-left:4px solid #facc15}
+.tcwr-year-end-award:last-child{border-bottom:0}
+.tcwr-year-end-award-title{margin:0 0 4px;font-size:.60rem;font-weight:900;letter-spacing:.72px;text-transform:uppercase}
+.tcwr-year-end-award-winner{color:#fff;font-family:"Montserrat","Inter",sans-serif;font-size:.86rem;font-weight:700;line-height:1.28;overflow-wrap:anywhere}
+.tcwr-year-end-award-detail{margin-top:3px;color:#94a3b8;font-size:.60rem;font-weight:600;line-height:1.35}
+.tcwr-year-end-award.manager{border-left-color:#facc15}.tcwr-year-end-award.manager .tcwr-year-end-award-title{color:#facc15}
+.tcwr-year-end-award.improved{border-left-color:#a78bfa}.tcwr-year-end-award.improved .tcwr-year-end-award-title{color:#c4b5fd}
+.tcwr-year-end-award.game{border-left-color:#fb923c}.tcwr-year-end-award.game .tcwr-year-end-award-title{color:#fb923c}
+.tcwr-year-end-award.player{border-left-color:#60a5fa}.tcwr-year-end-award.player .tcwr-year-end-award-title{color:#60a5fa}
+@media(max-width:540px){.tcwr-champion-content{padding:28px 16px 32px}.tcwr-champion-trophy{width:min(160px,58%);max-height:145px}}
+
+/* =========================================================
+   SEASONAL CENTER-SCREEN EXPERIENCE
+   ========================================================= */
+.tcwr-recap-coming-card{
+    width:100%;
+    min-height:520px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:48px 26px;
+    text-align:center;
+    border:1px solid rgba(255,213,107,.24);
+    border-radius:20px;
+    background:
+        radial-gradient(circle at 50% 18%,rgba(248,169,61,.16),transparent 34%),
+        linear-gradient(145deg,rgba(30,41,59,.98),rgba(7,20,35,.98));
+    box-shadow:0 18px 44px rgba(0,0,0,.34);
+}
+.tcwr-recap-coming-kicker{
+    margin-bottom:14px;
+    color:#f8a93d;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:.82rem;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+}
+.tcwr-recap-coming-title{
+    margin:0;
+    color:#ffd56b;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:clamp(3rem,7vw,5.8rem);
+    line-height:.9;
+    font-weight:900;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    text-shadow:0 8px 30px rgba(0,0,0,.4);
+}
+.tcwr-recap-coming-date{
+    margin:22px 0 0;
+    color:#fff;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:clamp(1.3rem,3vw,2rem);
+    font-weight:900;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+}
+.tcwr-recap-coming-copy{
+    max-width:560px;
+    margin:14px auto 0;
+    color:#a8bdd2;
+    font-size:.82rem;
+    font-weight:700;
+    line-height:1.6;
+    letter-spacing:.03em;
+}
+.tcwr-recap-tv-image{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+}
+.tcwr-recap-tv-screen{
+    position:absolute;
+    z-index:2;
+    left:8.25%;
+    top:11.2%;
+    width:75.15%;
+    height:75.5%;
+    overflow:hidden;
+    border-radius:8% 8% 9% 9% / 8% 8% 9% 9%;
+    background:#000;
+    box-shadow:inset 0 0 28px rgba(0,0,0,.65);
+}
+.tcwr-recap-tv-screen iframe{
+    width:100%;
+    height:100%;
+    display:block;
+    border:0;
+}
+.tcwr-recap-tv-fallback-link{
+    position:absolute;
+    left:8.25%;
+    bottom:5.2%;
+    z-index:3;
+    color:rgba(255,255,255,.7);
+    font-size:.55rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    text-decoration:none;
+}
+.tcwr-recap-tv-fallback-link:hover{color:#ffd56b}
+.tcwr-offseason-card{
+    width:100%;
+    min-height:520px;
+    padding:30px 24px 34px;
+    text-align:center;
+    border:1px solid rgba(69,168,239,.22);
+    border-radius:20px;
+    background:
+        radial-gradient(circle at 50% 0%,rgba(35,134,216,.18),transparent 38%),
+        linear-gradient(145deg,rgba(20,57,92,.76),rgba(4,18,33,.96));
+    box-shadow:0 18px 44px rgba(0,0,0,.34);
+}
+.tcwr-offseason-kicker{
+    color:#79d8ff;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:.82rem;
+    font-weight:900;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+}
+.tcwr-offseason-title{
+    margin:8px 0 0;
+    color:#fff;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:clamp(2.6rem,6vw,5rem);
+    line-height:.9;
+    font-weight:900;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+}
+.tcwr-offseason-target{
+    margin:12px 0 26px;
+    color:#ffd56b;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:1.05rem;
+    font-weight:900;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+.tcwr-offseason-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    max-width:720px;
+    margin:0 auto;
+}
+.tcwr-offseason-unit{
+    min-width:0;
+    padding:18px 8px;
+    border:1px solid rgba(142,205,255,.18);
+    border-radius:12px;
+    background:rgba(2,9,20,.42);
+}
+.tcwr-offseason-number{
+    color:#ffd56b;
+    font-size:clamp(1.65rem,4vw,2.8rem);
+    line-height:1;
+    font-weight:900;
+    font-variant-numeric:tabular-nums;
+}
+.tcwr-offseason-label{
+    margin-top:8px;
+    color:#8fa8bd;
+    font-size:.62rem;
+    font-weight:900;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+.tcwr-offseason-note{
+    margin:24px 0 0;
+    color:#a8bdd2;
+    font-size:.74rem;
+    font-weight:700;
+    line-height:1.5;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+}
+
+/* =========================================================
    CHAMPIONSHIP PLAQUE
-========================================================= */
-
+   ========================================================= */
 .tcwr-championship-plaque {
     width: 100%;
     min-height: 480px;
@@ -1087,15 +1134,13 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
         letter-spacing: 3px;
     }
 }
-    
-    @media(max-width:650px){
-        .tcwr-recap-coming-card,.tcwr-offseason-card{min-height:420px;padding:32px 16px}
- 
-        
-    }
-    @media(max-width:540px){
-        .tcwr-offseason-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
+
+@media(max-width:650px){
+    .tcwr-recap-coming-card,.tcwr-offseason-card{min-height:420px;padding:32px 16px}
+}
+@media(max-width:540px){
+    .tcwr-offseason-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 
 </head>
@@ -1108,9 +1153,9 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
     <a href="tankingmeter.html">Tank Watch</a>
     <a href="rookiedraftcountdown.html">Draft Lottery</a>
     <a href="Bylaws.html">Constitution</a>
-<a href="contactcommish.html?v=5">Contact Commish</a>
-<a href="#" onclick="openLeagueChat(); return false;">League Chat</a>
-<a href="https://sleeper.com/leagues/1180908151502815232/matchup">Sleeper</a>
+    <a href="contactcommish.html?v=5">Contact Commish</a>
+    <a href="#" onclick="openLeagueChat(); return false;">League Chat</a>
+    <a href="https://sleeper.com/leagues/1180908151502815232/matchup">Sleeper</a>
 </nav>
 </div>
 
@@ -1183,6 +1228,15 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
         <div class="column-title">League Bulletin</div>
 
         <div class="column-container">
+
+            <!-- CLIMBER OF THE WEEK -->
+            <div id="climber-of-week-container">
+                <p style="text-align:center; color:#94a3b8; padding:16px; font-size:0.8rem;">
+                    Calculating Climber of the Week...
+                </p>
+            </div>
+
+            <!-- EXISTING LEAGUE BULLETIN -->
             <div id="bulletin-display">
                 <p style="text-align:center; color:#94a3b8; padding:20px; font-size:0.8rem;">
                     Fetching latest league news...
@@ -1443,6 +1497,26 @@ function ensureLeagueBulletinShell() {
 
             .tcwr-story.blue .tcwr-story-title {
                 color:#38bdf8;
+            }
+
+            /* CLIMBER OF THE WEEK */
+            .tcwr-story.climber-of-week {
+                border-left:4px solid #4ade80;
+                background:linear-gradient(110deg,rgba(74,222,128,.12),rgba(2,9,20,.30));
+            }
+
+            .tcwr-story.climber-of-week .tcwr-story-title {
+                color:#4ade80;
+            }
+
+            .tcwr-climber-movement {
+                display:inline-flex;
+                align-items:center;
+                gap:6px;
+                margin-top:8px;
+                color:#4ade80;
+                font-size:.78rem;
+                font-weight:900;
             }
 
             .tcwr-story.purple {
@@ -3525,6 +3599,322 @@ async function updateAutomatedBulletinFromScoreboard(
 
 
 /* =========================================================
+   CLIMBER OF THE WEEK
+   ========================================================= */
+
+/*
+    The site does not store weekly standings snapshots. Reconstruct each
+    week's standings from Sleeper's official weekly matchup results.
+
+    Ranking matches the League Standings table:
+    1. Winning percentage
+    2. Total points scored
+    3. Sleeper roster ID for a stable final ordering
+
+    Weekly winner tie-breaks:
+    1. Most places gained in the standings
+    2. Best weekly point differential
+    3. Most points scored that week
+    4. Alphabetical manager name
+*/
+let latestClimberStoryHtml = "";
+let climberStoryCacheWeek = null;
+let climberStoryCachePromise = null;
+
+function getClimberManagerName(roster, userLookup) {
+    const rawName = userLookup[roster.owner_id] || `Team ${roster.roster_id}`;
+    return String(rawName).replace("@", "").trim();
+}
+
+function buildClimberStandings(rosters, weeklyMatchupsByWeek, throughWeek, userLookup) {
+    const standings = new Map();
+
+    rosters.forEach(roster => {
+        standings.set(Number(roster.roster_id), {
+            rosterId: Number(roster.roster_id),
+            managerName: getClimberManagerName(roster, userLookup),
+            wins: 0,
+            losses: 0,
+            ties: 0,
+            pointsFor: 0
+        });
+    });
+
+    for (let week = 1; week <= throughWeek; week++) {
+        const matchups = weeklyMatchupsByWeek[week];
+        if (!Array.isArray(matchups)) {
+            throw new Error(`Week ${week} matchup data is unavailable.`);
+        }
+
+        const groups = new Map();
+
+        matchups.forEach(matchup => {
+            const rosterId = Number(matchup.roster_id);
+            const team = standings.get(rosterId);
+            if (!team) return;
+
+            const points = Number(matchup.points);
+            if (!Number.isFinite(points)) return;
+
+            team.pointsFor += points;
+
+            if (matchup.matchup_id == null) return;
+            const matchupId = String(matchup.matchup_id);
+            if (!groups.has(matchupId)) groups.set(matchupId, []);
+            groups.get(matchupId).push({
+                rosterId,
+                points
+            });
+        });
+
+        groups.forEach(pair => {
+            if (pair.length < 2) return;
+
+            const [teamA, teamB] = pair;
+            const standingA = standings.get(teamA.rosterId);
+            const standingB = standings.get(teamB.rosterId);
+            if (!standingA || !standingB) return;
+
+            if (teamA.points > teamB.points) {
+                standingA.wins++;
+                standingB.losses++;
+            } else if (teamB.points > teamA.points) {
+                standingB.wins++;
+                standingA.losses++;
+            } else {
+                standingA.ties++;
+                standingB.ties++;
+            }
+        });
+    }
+
+    return [...standings.values()]
+        .map(team => {
+            const games = team.wins + team.losses + team.ties;
+            return {
+                ...team,
+                winPct: games > 0
+                    ? (team.wins + team.ties * 0.5) / games
+                    : 0
+            };
+        })
+        .sort((a, b) =>
+            b.winPct - a.winPct ||
+            b.pointsFor - a.pointsFor ||
+            a.rosterId - b.rosterId
+        )
+        .map((team, index) => ({
+            ...team,
+            rank: index + 1
+        }));
+}
+
+async function calculateClimberOfWeek(week) {
+    if (!Number.isInteger(week) || week < 1) {
+        return null;
+    }
+
+    if (week === 1) {
+        return {
+            week,
+            unavailable: true,
+            message: "Standings movement begins after Week 1."
+        };
+    }
+
+    const [users, rosters] = await Promise.all([
+        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/users`),
+        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/rosters`)
+    ]);
+
+    const userLookup = Object.fromEntries(
+        users.map(user => [user.user_id, user.display_name || "Unknown"])
+    );
+
+    const weeklyMatchupsByWeek = {};
+    const weeks = Array.from({ length: week }, (_, index) => index + 1);
+
+    const matchupResults = await Promise.all(
+        weeks.map(async historicalWeek => ({
+            week: historicalWeek,
+            matchups: await fetchJson(
+                `https://api.sleeper.app/v1/league/${leagueId}/matchups/${historicalWeek}`
+            )
+        }))
+    );
+
+    matchupResults.forEach(result => {
+        if (!matchupWeekHasScoring(result.matchups)) {
+            throw new Error(`Week ${result.week} does not have complete scoring data.`);
+        }
+        weeklyMatchupsByWeek[result.week] = result.matchups;
+    });
+
+    const standingsBefore = buildClimberStandings(
+        rosters,
+        weeklyMatchupsByWeek,
+        week - 1,
+        userLookup
+    );
+
+    const standingsAfter = buildClimberStandings(
+        rosters,
+        weeklyMatchupsByWeek,
+        week,
+        userLookup
+    );
+
+    const beforeByRoster = new Map(
+        standingsBefore.map(team => [team.rosterId, team])
+    );
+
+    const weeklyResults = new Map();
+    const groups = new Map();
+
+    weeklyMatchupsByWeek[week].forEach(matchup => {
+        if (matchup.matchup_id == null) return;
+        const matchupId = String(matchup.matchup_id);
+        if (!groups.has(matchupId)) groups.set(matchupId, []);
+        groups.get(matchupId).push({
+            rosterId: Number(matchup.roster_id),
+            points: Number(matchup.points) || 0
+        });
+    });
+
+    groups.forEach(pair => {
+        if (pair.length < 2) return;
+        const [teamA, teamB] = pair;
+        weeklyResults.set(teamA.rosterId, {
+            points: teamA.points,
+            margin: teamA.points - teamB.points
+        });
+        weeklyResults.set(teamB.rosterId, {
+            points: teamB.points,
+            margin: teamB.points - teamA.points
+        });
+    });
+
+    const climbers = standingsAfter.map(team => {
+        const previous = beforeByRoster.get(team.rosterId);
+        const weeklyResult = weeklyResults.get(team.rosterId) || {
+            points: 0,
+            margin: 0
+        };
+
+        return {
+            ...team,
+            previousRank: previous?.rank ?? team.rank,
+            placesGained: (previous?.rank ?? team.rank) - team.rank,
+            weeklyPoints: weeklyResult.points,
+            weeklyMargin: weeklyResult.margin
+        };
+    });
+
+    const winner = climbers
+        .filter(team => team.placesGained > 0)
+        .sort((a, b) =>
+            b.placesGained - a.placesGained ||
+            b.weeklyMargin - a.weeklyMargin ||
+            b.weeklyPoints - a.weeklyPoints ||
+            a.managerName.localeCompare(b.managerName)
+        )[0];
+
+    if (!winner) {
+        return {
+            week,
+            noMovement: true,
+            message: "No team moved up in the standings this week."
+        };
+    }
+
+    return {
+        week,
+        winner,
+        tiedMovementCount: climbers.filter(
+            team => team.placesGained === winner.placesGained
+        ).length
+    };
+}
+
+async function loadClimberOfWeekStory(week) {
+    if (!Number.isInteger(week) || week < 1) {
+        latestClimberStoryHtml = `
+            <article class="tcwr-story climber-of-week">
+                <div class="tcwr-story-title"> 🧗 CLIMBING</div>
+                <div class="tcwr-story-main">Waiting for completed Week 1 results.</div>
+                <div class="tcwr-story-sub">The first standings climb will be calculated after Week 1.</div>
+            </article>
+        `;
+        return latestClimberStoryHtml;
+    }
+
+    if (climberStoryCacheWeek === week && climberStoryCachePromise) {
+        return climberStoryCachePromise;
+    }
+
+    climberStoryCacheWeek = week;
+    climberStoryCachePromise = (async () => {
+        try {
+            const result = await calculateClimberOfWeek(week);
+
+            if (result?.unavailable) {
+                return `
+                    <article class="tcwr-story climber-of-week">
+                        <div class="tcwr-story-title"> 🧗 CLIMBING</div>
+                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
+                        <div class="tcwr-story-sub">A weekly standings comparison will be available after this week.</div>
+                    </article>
+                `;
+            }
+
+            if (result?.noMovement) {
+                return `
+                    <article class="tcwr-story climber-of-week">
+                        <div class="tcwr-story-title"> 🧗 CLIMBER OF THE WEEK • WEEK ${week}</div>
+                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
+                        <div class="tcwr-story-sub">Every team's standings position remained unchanged.</div>
+                    </article>
+                `;
+            }
+
+            const winner = result.winner;
+            const manager = winner.managerName.startsWith("@")
+                ? winner.managerName
+                : `@${winner.managerName}`;
+            const tieNote = result.tiedMovementCount > 1
+                ? " • Winner decided by weekly point differential, then points scored, then alphabetical order"
+                : "";
+
+            return `
+                <article class="tcwr-story climber-of-week">
+                    <div class="tcwr-story-title">🧗 CLIMBER OF THE WEEK • WEEK ${week}</div>
+                    <div class="tcwr-story-main">${escapeBulletinHtml(manager)}</div>
+                    <div class="tcwr-climber-movement">▲ ${winner.placesGained} ${winner.placesGained === 1 ? "PLACE" : "PLACES"} IN THE STANDINGS</div>
+                    <div class="tcwr-story-sub">
+                        Moved from #${winner.previousRank} to #${winner.rank}
+                        • ${winner.weeklyPoints.toFixed(1)} points
+                        • ${winner.weeklyMargin >= 0 ? "+" : ""}${winner.weeklyMargin.toFixed(1)} weekly margin${escapeBulletinHtml(tieNote)}
+                    </div>
+                </article>
+            `;
+        } catch (error) {
+            console.error(`Climber of the Week calculation failed for Week ${week}:`, error);
+            return `
+                <article class="tcwr-story climber-of-week">
+                    <div class="tcwr-story-title">📈 CLIMBER OF THE WEEK • WEEK ${week}</div>
+                    <div class="tcwr-story-main">Standings movement temporarily unavailable.</div>
+                    <div class="tcwr-story-sub">Sleeper's completed weekly matchup data could not be loaded.</div>
+                </article>
+            `;
+        }
+    })();
+
+    latestClimberStoryHtml = await climberStoryCachePromise;
+    return latestClimberStoryHtml;
+}
+
+
+/* =========================================================
    LIVE LEAGUE WATCH
    ========================================================= */
 
@@ -3645,6 +4035,9 @@ function renderLiveLeagueWatch(
         </div>
 
         ${stories}
+        <div id="climber-of-week-story-slot" aria-live="polite">
+            ${latestClimberStoryHtml}
+        </div>
         <div id="tank-watch-story-slot" aria-live="polite">
             ${latestTankWatchStoryHtml}
         </div>
@@ -3777,6 +4170,15 @@ async function loadLiveBulletinWeek(week) {
                 rosters,
                 stats
             );
+
+        await loadClimberOfWeekStory(latestCompletedAwardsWeek);
+
+        if (
+            requestToken !==
+            bulletinRequestToken
+        ) {
+            return;
+        }
 
         renderLiveLeagueWatch(
             analyzed,
@@ -4789,7 +5191,7 @@ function initializeTankWatchAlert() {
                     <a class="tcwr-tank-watch-link" href="tankingmeter.html"
                        aria-label="Open Tanking Meter for ${safeManagerName}">
                         <article class="tcwr-story tank-watch">
-                            <div class="tcwr-story-title">TANK WATCH</div>
+                            <div class="tcwr-story-title">  TANK WATCH</div>
                             <div class="tcwr-story-main">${safeManagerName}</div>
                             <div class="tcwr-story-sub">${leader.score.toFixed(1)} / 12</div>
                             <div class="tcwr-tank-meter" aria-label="Tanking score ${leader.score.toFixed(1)} out of 12">

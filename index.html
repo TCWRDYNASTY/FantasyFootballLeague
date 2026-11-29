@@ -3602,22 +3602,6 @@ async function updateAutomatedBulletinFromScoreboard(
 /* =========================================================
    CLIMBER OF THE WEEK
    ========================================================= */
-
-/*
-    The site does not store weekly standings snapshots. Reconstruct each
-    week's standings from Sleeper's official weekly matchup results.
-
-    Ranking matches the League Standings table:
-    1. Winning percentage
-    2. Total points scored
-    3. Sleeper roster ID for a stable final ordering
-
-    Weekly winner tie-breaks:
-    1. Most places gained in the standings
-    2. Best weekly point differential
-    3. Most points scored that week
-    4. Alphabetical manager name
-*/
 let latestClimberStoryHtml = "";
 let climberStoryCacheWeek = null;
 let climberStoryCachePromise = null;
@@ -3895,6 +3879,2657 @@ async function loadClimberOfWeekStory(week) {
                         Moved from #${winner.previousRank} to #${winner.rank}
                         • ${winner.weeklyPoints.toFixed(1)} points
                         • ${winner.weeklyMargin >= 0 ? "+" : ""}${winner.weeklyMargin.toFixed(1)} weekly margin${escapeBulletinHtml(tieNote)}
+                    </div><script type="module">
+    import Papa from "https://cdn.jsdelivr.net/npm/papaparse@5.3.2/+esm";
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+    import {
+        getAuth,
+        signInWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        query,
+        orderBy,
+        onSnapshot,
+        doc,
+        setDoc,
+        addDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    /* === 2. UI SIDEBAR NAVIGATION === */
+
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const sidebarLeft = document.getElementById('sidebarLeft');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+function toggleMenu() {
+    sidebarLeft.classList.toggle('active');
+    if (sidebarLeft.classList.contains('active')) {
+        sidebarOverlay.style.display = 'block';
+    } else {
+        sidebarOverlay.style.display = 'none';
+    }
+}
+
+if (mobileMenuBtn && sidebarOverlay) {
+    mobileMenuBtn.addEventListener('click', toggleMenu);
+    sidebarOverlay.addEventListener('click', toggleMenu);
+}
+
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+sidebarLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        // 🚀 MOBILE FIX: Gives mobile browsers 150ms to register and execute 
+        // the page navigation before the script tears down the sidebar overlay.
+        setTimeout(() => {
+            sidebarLeft.classList.remove('active');
+            sidebarOverlay.style.display = 'none';
+        }, 300);
+    });
+});
+
+    /* === 3. TRANSLATORS === */
+    const nameTranslator = {
+        "mgreg00x": "Matt",
+        "SanDiegoSuperBurgers": "Sylvester", 
+        "BUNNIESUPBUDDY": "Evelyn",
+    "BUNNIESUPBUDDYEV": "Evelyn",
+        "lightmyBONfire": "Bonnie",
+        "dudenamedtrevor": "Trevor",
+        "bcanfield0913": "Brittany",
+        "dianne399": "Dianne",
+        "LycaonPictus": "Brad", 
+        "EmMack": "Emily",
+        "DawgPound247": "Brian",
+        "TB12isDaddy": "An",
+        "CrazyCougars": "Jess",
+        "Waddlepenguin": "Nate", 
+        "drvargas": "Steven"
+    };
+
+  /* === 4. FIREBASE CONFIG & DATA SETUP === */
+
+const leagueId = "1328431789223477248";
+
+const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLKoIdLrNxggJ07f5qSOf28mAQcu7tAIl9N5mhEr-mvepioIkO6wISuKMWMH7L161n-yLLjSOg7IUb/pub?output=csv";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCZYJeAJjeiaUoV2s1NBjGXVYOJtixh-qk",
+    authDomain: "tcwr-dynasty.firebaseapp.com",
+    projectId: "tcwr-dynasty",
+    storageBucket: "tcwr-dynasty.firebasestorage.app",
+    messagingSenderId: "544187199777",
+    appId: "1:544187199777:web:05753208f1daee32558e60"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+/* === 5. LEAGUE BULLETIN (AUTOMATED + FIREBASE) === */
+
+let commissionerBulletinUnsubscribe = null;
+
+function ensureLeagueBulletinShell() {
+
+    const display = document.getElementById("bulletin-display");
+
+    if (!display) return null;
+
+
+    /* === BULLETIN STYLES === */
+
+    if (!document.getElementById("tcwr-bulletin-styles")) {
+
+        const style = document.createElement("style");
+
+        style.id = "tcwr-bulletin-styles";
+
+        style.textContent = `
+
+            #bulletin-display {
+                display:flex;
+                flex-direction:column;
+                gap:14px;
+            }
+
+            .tcwr-news-panel {
+                overflow:hidden;
+                color:#fff;
+                background:linear-gradient(
+                    145deg,
+                    rgba(30,41,59,.98),
+                    rgba(15,23,42,.98)
+                );
+                border:1px solid rgba(148,163,184,.22);
+                border-radius:14px;
+                box-shadow:0 12px 30px rgba(0,0,0,.28);
+            }
+
+            .tcwr-news-header {
+                padding:14px 16px;
+                text-align:center;
+                color:#facc15;
+                font-size:.82rem;
+                font-weight:900;
+                letter-spacing:1.15px;
+                border-bottom:1px solid rgba(148,163,184,.16);
+            }
+
+            .tcwr-award-nav {
+                display:grid;
+                grid-template-columns:38px minmax(0,1fr) 38px;
+                align-items:center;
+                gap:8px;
+                padding:10px 12px;
+                border-bottom:1px solid rgba(148,163,184,.14);
+            }
+
+            .tcwr-award-nav button {
+                width:38px;
+                height:34px;
+                border-radius:9px;
+                border:1px solid rgba(250,204,21,.35);
+                background:rgba(15,23,42,.82);
+                color:#facc15;
+                font-weight:900;
+                cursor:pointer;
+            }
+
+            .tcwr-award-nav button:disabled {
+                opacity:.3;
+                cursor:not-allowed;
+            }
+
+            .tcwr-award-week {
+                text-align:center;
+                color:#cbd5e1;
+                font-size:.72rem;
+                font-weight:900;
+                letter-spacing:.9px;
+                text-transform:uppercase;
+            }
+
+            .tcwr-story {
+                padding:15px 16px;
+                border-bottom:1px solid rgba(148,163,184,.14);
+            }
+
+            .tcwr-story:last-child {
+                border-bottom:0;
+            }
+
+            .tcwr-story-title {
+                margin:0 0 7px;
+                font-size:.76rem;
+                font-weight:900;
+                letter-spacing:.75px;
+                text-transform:uppercase;
+            }
+
+            .tcwr-story-main {
+                color:#fff;
+                font-size:.94rem;
+                font-weight:900;
+                line-height:1.35;
+                overflow-wrap:anywhere;
+            }
+
+            .tcwr-story-sub {
+                margin-top:4px;
+                color:#94a3b8;
+                font-size:.74rem;
+                font-weight:700;
+                line-height:1.4;
+            }
+
+            .tcwr-story.red {
+                border-left:4px solid #ef4444;
+            }
+
+            .tcwr-story.red .tcwr-story-title {
+                color:#f87171;
+            }
+
+            .tcwr-story.orange {
+                border-left:4px solid #f97316;
+            }
+
+            .tcwr-story.orange .tcwr-story-title {
+                color:#fb923c;
+            }
+
+            .tcwr-story.gold {
+                border-left:4px solid #facc15;
+            }
+
+            .tcwr-story.gold .tcwr-story-title {
+                color:#facc15;
+            }
+
+            .tcwr-story.green {
+                border-left:4px solid #22c55e;
+            }
+
+            .tcwr-story.green .tcwr-story-title {
+                color:#4ade80;
+            }
+
+            .tcwr-story.blue {
+                border-left:4px solid #38bdf8;
+            }
+
+            .tcwr-story.blue .tcwr-story-title {
+                color:#38bdf8;
+            }
+
+            /* CLIMBER OF THE WEEK */
+            .tcwr-story.climber-of-week {
+                border-left:4px solid #4ade80;
+                background:linear-gradient(110deg,rgba(74,222,128,.12),rgba(2,9,20,.30));
+            }
+
+            .tcwr-story.climber-of-week .tcwr-story-title {
+                color:#4ade80;
+            }
+
+            /* Keep the Climber description compact without changing other stories */
+            .tcwr-story.climber-of-week .tcwr-story-sub {
+                font-size:.66rem;
+                line-height:1.3;
+                font-weight:650;
+            }
+
+            .tcwr-climber-movement {
+                display:inline-flex;
+                align-items:center;
+                gap:6px;
+                margin-top:8px;
+                color:#4ade80;
+                font-size:.78rem;
+                font-weight:900;
+            }
+
+            .tcwr-story.purple {
+                border-left:4px solid #a78bfa;
+            }
+
+            .tcwr-story.purple .tcwr-story-title {
+                color:#c4b5fd;
+            }
+
+            .tcwr-empty {
+                padding:22px 16px;
+                color:#94a3b8;
+                text-align:center;
+                font-size:.78rem;
+            }
+
+            .tcwr-commissioner-heading {
+                margin:0 0 8px;
+                color:#facc15;
+                font-size:.72rem;
+                font-weight:900;
+                letter-spacing:.9px;
+                text-transform:uppercase;
+            }
+
+            #commissioner-bulletin-content {
+                max-height:275px;
+                overflow-y:auto;
+                overflow-x:hidden;
+                -webkit-overflow-scrolling:touch;
+                scrollbar-width:thin;
+                scrollbar-color:#facc15 rgba(15,23,42,.5);
+            }
+
+            #commissioner-bulletin-content::-webkit-scrollbar {
+                width:8px;
+            }
+
+            #commissioner-bulletin-content::-webkit-scrollbar-track {
+                background:rgba(15,23,42,.5);
+            }
+
+            #commissioner-bulletin-content::-webkit-scrollbar-thumb {
+                background:#facc15;
+                border-radius:8px;
+            }
+
+            #commissioner-bulletin-content::-webkit-scrollbar-thumb:hover {
+                background:#eab308;
+            }
+
+            .tcwr-commissioner-post {
+                padding:13px 14px;
+                border-bottom:1px solid rgba(148,163,184,.14);
+            }
+
+            .tcwr-commissioner-post:last-child {
+                border-bottom:0;
+            }
+
+            .tcwr-commissioner-date {
+                margin:0 0 5px;
+                color:#94a3b8;
+                font-size:.64rem;
+                font-weight:900;
+                letter-spacing:.8px;
+                text-transform:uppercase;
+            }
+
+            .tcwr-commissioner-text {
+                margin:0;
+                color:#fff;
+                font-size:.8rem;
+                line-height:1.45;
+                text-align:left;
+            }
+
+            .tcwr-commissioner-title-button {
+                appearance:none;
+                border:0;
+                background:transparent;
+                color:inherit;
+                font:inherit;
+                font-weight:inherit;
+                letter-spacing:inherit;
+                text-transform:inherit;
+                cursor:pointer;
+                padding:0;
+                margin:0;
+            }
+
+            .tcwr-commissioner-title-button:hover {
+                color:#fff;
+                text-decoration:underline;
+                text-underline-offset:3px;
+            }
+
+            .tcwr-commissioner-admin {
+                margin:10px 12px 0;
+                padding:12px;
+                border:1px solid rgba(250,204,21,.18);
+                border-radius:10px;
+                background:rgba(2,9,20,.35);
+            }
+
+            .tcwr-commissioner-admin-title {
+                margin:0 0 9px;
+                color:#facc15;
+                font-size:.68rem;
+                font-weight:900;
+                letter-spacing:.8px;
+                text-transform:uppercase;
+            }
+
+            .tcwr-commissioner-admin-input,
+            .tcwr-commissioner-admin-textarea {
+                width:100%;
+                box-sizing:border-box;
+                border:1px solid rgba(148,163,184,.25);
+                border-radius:7px;
+                background:rgba(15,23,42,.8);
+                color:#fff;
+                padding:8px 9px;
+                font:inherit;
+                font-size:.76rem;
+                outline:none;
+            }
+
+            .tcwr-commissioner-admin-input:focus,
+            .tcwr-commissioner-admin-textarea:focus {
+                border-color:#facc15;
+            }
+
+            .tcwr-commissioner-admin-textarea {
+                min-height:82px;
+                resize:vertical;
+            }
+
+            .tcwr-commissioner-admin-row {
+                display:grid;
+                grid-template-columns:1fr 1fr;
+                gap:8px;
+                margin-bottom:8px;
+            }
+
+            .tcwr-commissioner-admin-actions {
+                display:flex;
+                gap:8px;
+                align-items:center;
+                margin-top:8px;
+            }
+
+            .tcwr-commissioner-admin-button {
+                appearance:none;
+                border:1px solid rgba(250,204,21,.45);
+                border-radius:7px;
+                padding:8px 11px;
+                background:#facc15;
+                color:#111827;
+                font:inherit;
+                font-size:.7rem;
+                font-weight:900;
+                cursor:pointer;
+            }
+
+            .tcwr-commissioner-admin-button.secondary {
+                background:transparent;
+                color:#cbd5e1;
+                border-color:rgba(148,163,184,.28);
+            }
+
+            .tcwr-commissioner-admin-status {
+                min-height:16px;
+                margin-top:7px;
+                color:#94a3b8;
+                font-size:.67rem;
+            }
+
+            .tcwr-commissioner-modal-backdrop {
+                position:fixed;
+                inset:0;
+                z-index:99999;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                padding:20px;
+                background:rgba(0,0,0,.68);
+                backdrop-filter:blur(4px);
+            }
+
+            .tcwr-commissioner-modal {
+                width:min(360px,100%);
+                box-sizing:border-box;
+                padding:18px;
+                border:1px solid rgba(250,204,21,.25);
+                border-radius:12px;
+                background:linear-gradient(145deg,#12263b,#06111f);
+                box-shadow:0 24px 70px rgba(0,0,0,.5);
+            }
+
+            .tcwr-commissioner-modal h3 {
+                margin:0 0 4px;
+                color:#facc15;
+                font-size:.82rem;
+                font-weight:900;
+                letter-spacing:.9px;
+                text-transform:uppercase;
+            }
+
+            .tcwr-commissioner-modal p {
+                margin:0 0 12px;
+                color:#94a3b8;
+                font-size:.7rem;
+            }
+
+            .tcwr-commissioner-modal label {
+                display:block;
+                margin:9px 0 4px;
+                color:#cbd5e1;
+                font-size:.66rem;
+                font-weight:800;
+            }
+
+            .tcwr-commissioner-modal input {
+                width:100%;
+                box-sizing:border-box;
+                border:1px solid rgba(148,163,184,.25);
+                border-radius:7px;
+                background:#020914;
+                color:#fff;
+                padding:9px;
+                font:inherit;
+                font-size:.76rem;
+                outline:none;
+            }
+
+            .tcwr-commissioner-modal-actions {
+                display:flex;
+                justify-content:flex-end;
+                gap:8px;
+                margin-top:13px;
+            }
+
+            .tcwr-commissioner-modal-status {
+                min-height:16px;
+                margin-top:8px;
+                color:#f87171;
+                font-size:.67rem;
+            }
+
+            @media (max-width:430px) {
+                .tcwr-commissioner-admin-row {
+                    grid-template-columns:1fr;
+                }
+            }
+
+        `;
+
+        document.head.appendChild(style);
+    }
+
+
+    /* === CREATE BULLETIN PANELS === */
+
+    if (!document.getElementById("automated-bulletin-panel")) {
+
+        display.innerHTML = `
+
+            <section id="automated-bulletin-panel" class="tcwr-news-panel">
+
+                <div id="automated-bulletin-content" class="tcwr-empty">
+                    Loading league bulletin...
+                </div>
+
+            </section>
+
+            <section id="tcwr-podcast-panel" class="tcwr-news-panel">
+                <div class="tcwr-podcast-heading">
+                    <span>DY-NASTY PODCAST</span>
+                    
+                </div>
+                <div class="tcwr-podcast-player-wrap">
+                    <div id="tcwr-podcast-current" class="tcwr-podcast-current">
+                        <div class="tcwr-podcast-art">
+                            <img src="TCWR Dynasty League Podcast.png" alt="TCWR Podcast Cover" onerror="this.style.display='none'">
+                            <span>TCWR</span>
+                        </div>
+                        <div class="tcwr-podcast-track">
+                            <div class="tcwr-podcast-now">NOW PLAYING</div>
+                            <div id="tcwr-podcast-episode-title" class="tcwr-podcast-episode-title">Loading episodes...</div>
+                            <div id="tcwr-podcast-episode-date" class="tcwr-podcast-episode-date"></div>
+                        </div>
+                    </div>
+                    <audio id="tcwr-podcast-audio" class="tcwr-podcast-audio" controls preload="none"></audio>
+                    <div class="tcwr-podcast-library-heading">
+                        <span>EPISODE LIBRARY</span>
+                        <span id="tcwr-podcast-count" class="tcwr-podcast-count"></span>
+                    </div>
+                    <div id="tcwr-podcast-episode-list" class="tcwr-podcast-episode-list">
+                        <div class="tcwr-podcast-loading">Loading the TCWR episode library...</div>
+                    </div>
+                    <div id="tcwr-podcast-status" class="tcwr-podcast-status" aria-live="polite"></div>
+                </div>
+            </section>
+
+        `;
+        initializeTcwrPodcastLibrary();
+    }
+
+    return display;
+}
+
+
+/* === TCWR PODCAST LIBRARY (PUBLIC REDCIRCLE RSS FEED) === */
+
+async function initializeTcwrPodcastLibrary() {
+    const panel = document.getElementById("tcwr-podcast-panel");
+    if (!panel || panel.dataset.initialized === "true") return;
+    panel.dataset.initialized = "true";
+
+    const feedUrl = "https://feeds.redcircle.com/3dc083a9-aedf-42d1-afc1-766b6fdb76cc";
+    const list = document.getElementById("tcwr-podcast-episode-list");
+    const audio = document.getElementById("tcwr-podcast-audio");
+    const title = document.getElementById("tcwr-podcast-episode-title");
+    const date = document.getElementById("tcwr-podcast-episode-date");
+    const count = document.getElementById("tcwr-podcast-count");
+    const status = document.getElementById("tcwr-podcast-status");
+
+    const style = document.createElement("style");
+    style.id = "tcwr-podcast-library-styles";
+    style.textContent = `
+        /* PODCAST PANEL: prevent mobile overflow */
+        #tcwr-podcast-panel,
+        .tcwr-podcast-player-wrap,
+        .tcwr-podcast-current,
+        .tcwr-podcast-track,
+        .tcwr-podcast-episode-list {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+        #tcwr-podcast-panel { overflow: hidden; }
+
+        .tcwr-podcast-heading {
+            display:flex; flex-direction:column; align-items:center; gap:4px;
+            padding:13px 16px 11px; color:#facc15; text-align:center;
+            font-size:.8rem; font-weight:900; letter-spacing:1.2px;
+            border-bottom:1px solid rgba(148,163,184,.16);
+        }
+        .tcwr-podcast-kicker {
+            max-width:100%; color:#94a3b8; font-size:.56rem;
+            font-weight:700; letter-spacing:1px; overflow-wrap:anywhere;
+        }
+        .tcwr-podcast-player-wrap {
+            padding:14px; overflow:hidden;
+            background:linear-gradient(145deg,rgba(2,9,20,.34),rgba(15,23,42,.2));
+        }
+        .tcwr-podcast-current {
+            display:flex; align-items:center; gap:12px; margin-bottom:12px;
+        }
+
+        /* PODCAST COVER ART: replace the image filename in the HTML to change it */
+        .tcwr-podcast-art {
+            position:relative; display:flex; flex:0 0 58px; width:58px; height:58px;
+            align-items:center; justify-content:center; overflow:hidden;
+            border:1px solid rgba(250,204,21,.45); border-radius:9px;
+            background:linear-gradient(145deg,#263449,#080f1d); color:#facc15;
+            font-size:.78rem; font-weight:1000; letter-spacing:-.5px;
+            box-shadow:0 5px 14px rgba(0,0,0,.25);
+        }
+        .tcwr-podcast-art img {
+            position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:cover;
+        }
+        .tcwr-podcast-art span { position:relative; z-index:0; }
+        .tcwr-podcast-track { flex:1 1 0%; min-width:0; overflow:hidden; }
+        .tcwr-podcast-now {
+            margin-bottom:4px; color:#facc15; font-size:.55rem;
+            font-weight:900; letter-spacing:1px;
+        }
+        .tcwr-podcast-episode-title {
+            display:-webkit-box; max-width:100%; overflow:hidden; color:#f8fafc;
+            font-size:.83rem; font-weight:800; line-height:1.3; overflow-wrap:anywhere;
+            -webkit-line-clamp:2; -webkit-box-orient:vertical;
+        }
+        .tcwr-podcast-episode-date { margin-top:4px; color:#94a3b8; font-size:.63rem; }
+        .tcwr-podcast-audio {
+            display:block; box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+            height:38px; margin:7px 0 15px;
+        }
+        .tcwr-podcast-library-heading {
+            display:flex; align-items:center; justify-content:space-between; gap:8px;
+            min-width:0; padding:10px 1px 7px;
+            border-top:1px solid rgba(148,163,184,.16); color:#cbd5e1;
+            font-size:.62rem; font-weight:900; letter-spacing:1px;
+        }
+        .tcwr-podcast-count { flex:0 0 auto; color:#94a3b8; font-size:.58rem; font-weight:700; letter-spacing:0; }
+        .tcwr-podcast-episode-list {
+            display:flex; flex-direction:column; gap:5px; max-height:250px;
+            overflow-x:hidden; overflow-y:auto; padding:2px 3px 2px 0;
+            scrollbar-width:thin; scrollbar-color:#475569 transparent;
+        }
+        .tcwr-podcast-episode {
+            display:flex; align-items:flex-start; gap:9px; box-sizing:border-box;
+            flex:0 0 auto; width:100%; max-width:100%; min-width:0;
+            padding:9px 10px; overflow:hidden; border:1px solid rgba(148,163,184,.12);
+            border-radius:7px; background:rgba(15,23,42,.48); color:#e2e8f0;
+            text-align:left; white-space:normal; cursor:pointer;
+            transition:background .15s,border-color .15s;
+        }
+        .tcwr-podcast-episode:hover { border-color:rgba(250,204,21,.45); background:rgba(30,41,59,.85); }
+        .tcwr-podcast-episode.active { border-color:rgba(250,204,21,.65); background:rgba(250,204,21,.09); }
+        .tcwr-podcast-episode-play { flex:0 0 22px; color:#facc15; font-size:.85rem; text-align:center; }
+        .tcwr-podcast-episode-info {
+            display:flex; flex:1 1 0%; flex-direction:column; width:0; min-width:0; overflow:hidden;
+        }
+        .tcwr-podcast-episode-name {
+            display:-webkit-box; max-width:100%; overflow:hidden; color:#f1f5f9;
+            font-size:.68rem; font-weight:750; line-height:1.35; overflow-wrap:anywhere;
+            white-space:normal; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+        }
+        .tcwr-podcast-episode-meta { margin-top:4px; color:#94a3b8; font-size:.57rem; }
+        .tcwr-podcast-loading,.tcwr-podcast-status { padding:9px 2px; color:#94a3b8; font-size:.63rem; }
+        .tcwr-podcast-status { min-height:12px; padding-bottom:0; }
+
+        @media(max-width:650px) {
+            .tcwr-podcast-player-wrap { padding:11px; }
+            .tcwr-podcast-current { gap:9px; }
+            .tcwr-podcast-art { flex-basis:52px; width:52px; height:52px; }
+            .tcwr-podcast-episode-list { max-height:220px; }
+            .tcwr-podcast-library-heading { letter-spacing:.7px; }
+        }
+        @media(max-width:360px) {
+            .tcwr-podcast-kicker { font-size:.49rem; letter-spacing:.4px; }
+            .tcwr-podcast-episode { padding:8px; }
+            .tcwr-podcast-library-heading { font-size:.57rem; }
+        }
+    `;
+    if (!document.getElementById(style.id)) document.head.appendChild(style);
+
+    function cleanText(value) {
+        const doc = new DOMParser().parseFromString(String(value || ""), "text/html");
+        return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function formatDate(value) {
+        if (!value) return "";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+    }
+
+    function parseXmlFeed(xmlText) {
+        const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+        if (xml.querySelector("parsererror")) throw new Error("The podcast feed could not be read.");
+        return Array.from(xml.querySelectorAll("item")).map(item => {
+            const enclosure = item.querySelector("enclosure");
+            const media = item.getElementsByTagName("media:content")[0];
+            const audioUrl = enclosure?.getAttribute("url") || media?.getAttribute("url") || "";
+            return {
+                title: cleanText(item.querySelector("title")?.textContent || "Untitled episode"),
+                date: item.querySelector("pubDate")?.textContent || "",
+                audio: audioUrl,
+                description: cleanText(item.querySelector("description")?.textContent || "")
+            };
+        }).filter(ep => ep.audio);
+    }
+
+    async function loadFeed() {
+        // Try the RedCircle RSS feed directly first. If the browser blocks cross-origin
+        // access, use the public RSS-to-JSON endpoint as a read-only feed bridge.
+        try {
+            const response = await fetch(feedUrl, { cache:"no-store" });
+            if (!response.ok) throw new Error("RSS feed request failed.");
+            const episodes = parseXmlFeed(await response.text());
+            if (episodes.length) return episodes;
+            throw new Error("No playable episodes were found in the RSS feed.");
+        } catch (directError) {
+            const bridgeUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedUrl);
+            const response = await fetch(bridgeUrl, { cache:"no-store" });
+            if (!response.ok) throw new Error("Could not retrieve the podcast episode list.");
+            const data = await response.json();
+            if (data.status !== "ok" || !Array.isArray(data.items)) throw new Error("The podcast feed is temporarily unavailable.");
+            return data.items.map(item => ({
+                title: cleanText(item.title || "Untitled episode"),
+                date: item.pubDate || "",
+                audio: item.enclosure?.link || item.enclosure?.url || item.link || "",
+                description: cleanText(item.description || item.content || "")
+            })).filter(ep => ep.audio);
+        }
+    }
+
+    let episodes = [];
+    let selectedIndex = -1;
+
+    function selectEpisode(index, autoplay) {
+        const episode = episodes[index];
+        if (!episode) return;
+        selectedIndex = index;
+        title.textContent = episode.title;
+        date.textContent = formatDate(episode.date);
+        audio.src = episode.audio;
+        audio.load();
+        if (autoplay) {
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => { status.textContent = "Press play to start this episode."; });
+            }
+        }
+        list.querySelectorAll(".tcwr-podcast-episode").forEach((button, buttonIndex) => {
+            button.classList.toggle("active", buttonIndex === index);
+            button.setAttribute("aria-current", buttonIndex === index ? "true" : "false");
+            const icon = button.querySelector(".tcwr-podcast-episode-play");
+            if (icon) icon.textContent = buttonIndex === index ? "▶" : "▸";
+        });
+        status.textContent = episode.description ? episode.description.slice(0, 180) + (episode.description.length > 180 ? "…" : "") : "";
+    }
+
+    try {
+        episodes = await loadFeed();
+        if (!episodes.length) throw new Error("No published episodes were found.");
+        count.textContent = episodes.length + (episodes.length === 1 ? " EPISODE" : " EPISODES");
+        list.innerHTML = "";
+        episodes.forEach((episode, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "tcwr-podcast-episode";
+            button.innerHTML = '<span class="tcwr-podcast-episode-play">▸</span><span class="tcwr-podcast-episode-info"><span class="tcwr-podcast-episode-name"></span><span class="tcwr-podcast-episode-meta"></span></span>';
+            button.querySelector(".tcwr-podcast-episode-name").textContent = episode.title;
+            button.querySelector(".tcwr-podcast-episode-meta").textContent = formatDate(episode.date);
+            button.addEventListener("click", () => selectEpisode(index, true));
+            list.appendChild(button);
+        });
+        selectEpisode(0, false);
+        status.textContent = "Select an episode to listen.";
+    } catch (error) {
+        console.error("TCWR podcast feed error:", error);
+        list.innerHTML = '<div class="tcwr-podcast-loading">The episode library could not load right now. Please refresh the page and try again.</div>';
+        title.textContent = "Podcast temporarily unavailable";
+        status.textContent = "";
+    }
+}
+
+
+/* === COMMISSIONER LOGIN / POSTING === */
+
+let commissionerAuthUser = null;
+
+function getTodayDateLabel() {
+    const now = new Date();
+    return now.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    }).toUpperCase();
+}
+
+function showCommissionerLoginModal() {
+    if (document.getElementById("tcwr-commissioner-login-modal")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "tcwr-commissioner-login-modal";
+    backdrop.className = "tcwr-commissioner-modal-backdrop";
+
+    backdrop.innerHTML = `
+        <div class="tcwr-commissioner-modal" role="dialog" aria-modal="true" aria-label="Commissioner login">
+            <h3>🔐 Commissioner Login</h3>
+            <p>Private access to post league announcements.</p>
+
+            <label for="tcwr-commissioner-email">Email</label>
+            <input id="tcwr-commissioner-email" type="email" autocomplete="username">
+
+            <label for="tcwr-commissioner-password">Password</label>
+            <input id="tcwr-commissioner-password" type="password" autocomplete="current-password">
+
+            <div class="tcwr-commissioner-modal-status" id="tcwr-commissioner-login-status"></div>
+
+            <div class="tcwr-commissioner-modal-actions">
+                <button type="button" class="tcwr-commissioner-admin-button secondary" id="tcwr-commissioner-login-cancel">Cancel</button>
+                <button type="button" class="tcwr-commissioner-admin-button" id="tcwr-commissioner-login-submit">Sign In</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const emailInput = document.getElementById("tcwr-commissioner-email");
+    const passwordInput = document.getElementById("tcwr-commissioner-password");
+    const status = document.getElementById("tcwr-commissioner-login-status");
+    const submit = document.getElementById("tcwr-commissioner-login-submit");
+
+    document.getElementById("tcwr-commissioner-login-cancel")?.addEventListener("click", () => {
+        backdrop.remove();
+    });
+
+    backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.remove();
+    });
+
+    const submitLogin = async () => {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+            status.textContent = "Enter your email and password.";
+            return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = "Signing In...";
+        status.textContent = "";
+
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            backdrop.remove();
+        } catch (error) {
+            console.error("Commissioner login error:", error);
+            status.textContent = "Login failed. Check your email and password.";
+            submit.disabled = false;
+            submit.textContent = "Sign In";
+        }
+    };
+
+    submit.addEventListener("click", submitLogin);
+    passwordInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") submitLogin();
+    });
+
+    emailInput.focus();
+}
+
+function renderCommissionerAdmin() {
+    const container = document.getElementById("commissioner-admin-container");
+    if (!container) return;
+
+    if (!commissionerAuthUser) {
+        container.innerHTML = "";
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="tcwr-commissioner-admin">
+            <div class="tcwr-commissioner-admin-title">Commissioner Tools</div>
+
+            <div class="tcwr-commissioner-admin-row">
+                <input
+                    id="tcwr-commissioner-date"
+                    class="tcwr-commissioner-admin-input"
+                    type="text"
+                    value="${escapeBulletinHtml(getTodayDateLabel())}"
+                    placeholder="Date / label"
+                >
+                <input
+                    id="tcwr-commissioner-subject"
+                    class="tcwr-commissioner-admin-input"
+                    type="text"
+                    placeholder="Optional subject"
+                >
+            </div>
+
+            <textarea
+                id="tcwr-commissioner-message"
+                class="tcwr-commissioner-admin-textarea"
+                placeholder="Type your commissioner announcement..."
+            ></textarea>
+
+            <div class="tcwr-commissioner-admin-actions">
+                <button type="button" id="tcwr-commissioner-post" class="tcwr-commissioner-admin-button">📣 POST ANNOUNCEMENT</button>
+                <button type="button" id="tcwr-commissioner-logout" class="tcwr-commissioner-admin-button secondary">Sign Out</button>
+            </div>
+
+            <div id="tcwr-commissioner-admin-status" class="tcwr-commissioner-admin-status"></div>
+        </div>
+    `;
+
+    const postButton = document.getElementById("tcwr-commissioner-post");
+    const logoutButton = document.getElementById("tcwr-commissioner-logout");
+    const messageInput = document.getElementById("tcwr-commissioner-message");
+    const dateInput = document.getElementById("tcwr-commissioner-date");
+    const subjectInput = document.getElementById("tcwr-commissioner-subject");
+    const status = document.getElementById("tcwr-commissioner-admin-status");
+
+    postButton?.addEventListener("click", async () => {
+        const message = messageInput.value.trim();
+        const dateLabel = dateInput.value.trim() || getTodayDateLabel();
+        const subject = subjectInput.value.trim();
+
+        if (!message) {
+            status.textContent = "Type an announcement first.";
+            return;
+        }
+
+        postButton.disabled = true;
+        postButton.textContent = "Posting...";
+        status.textContent = "";
+
+        try {
+            const announcement = {
+                Date: dateLabel,
+                text: subject ? `${subject}: ${message}` : message,
+                timestamp: serverTimestamp(),
+                postedBy: commissionerAuthUser.email || "commissioner"
+            };
+
+            await addDoc(collection(db, "announcements"), announcement);
+
+            messageInput.value = "";
+            subjectInput.value = "";
+            status.textContent = "Posted. It is now live on the site.";
+        } catch (error) {
+            console.error("Commissioner post error:", error);
+            status.textContent = "Unable to post. Check your Firebase permissions.";
+        } finally {
+            postButton.disabled = false;
+            postButton.textContent = "📣 POST ANNOUNCEMENT";
+        }
+    });
+
+    logoutButton?.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+        } catch (error) {
+            console.error("Commissioner logout error:", error);
+        }
+    });
+}
+
+function initializeCommissionerLogin() {
+    const trigger = document.getElementById("commissioner-login-trigger");
+    if (!trigger || trigger.dataset.loginReady === "true") return;
+
+    trigger.dataset.loginReady = "true";
+
+    trigger.addEventListener("click", () => {
+        if (commissionerAuthUser) {
+            renderCommissionerAdmin();
+            return;
+        }
+
+        showCommissionerLoginModal();
+    });
+
+    onAuthStateChanged(auth, user => {
+        commissionerAuthUser = user || null;
+        renderCommissionerAdmin();
+    });
+}
+
+
+/* === LOAD COMMISSIONER ANNOUNCEMENTS === */
+
+function loadBulletin() {
+
+    ensureLeagueBulletinShell();
+
+    const display = document.getElementById(
+        "commissioner-bulletin-content"
+    );
+
+    if (!display) return;
+
+
+    if (commissionerBulletinUnsubscribe) {
+        commissionerBulletinUnsubscribe();
+    }
+
+
+    const q = query(
+        collection(db, "announcements"),
+        orderBy("timestamp", "desc")
+    );
+
+
+    commissionerBulletinUnsubscribe = onSnapshot(
+
+        q,
+
+        snapshot => {
+
+            display.innerHTML = "";
+
+
+            if (snapshot.empty) {
+
+                display.innerHTML =
+                    '<div class="tcwr-empty">No recent announcements.</div>';
+
+                return;
+            }
+
+
+            snapshot.forEach(documentSnapshot => {
+
+                const post = documentSnapshot.data();
+
+                const item = document.createElement("article");
+
+                item.className = "tcwr-commissioner-post";
+
+
+                const displayDate =
+                    post.Date ||
+                    post.date ||
+                    "UPDATE";
+
+                const displayText =
+                    post.text ||
+                    "";
+
+
+                item.innerHTML = `
+
+                    <p class="tcwr-commissioner-date">
+                        ${escapeBulletinHtml(
+                            String(displayDate).toUpperCase()
+                        )}
+                    </p>
+
+                    <p class="tcwr-commissioner-text">
+                        ${escapeBulletinHtml(displayText)}
+                    </p>
+
+                `;
+
+
+                display.appendChild(item);
+
+            });
+
+        },
+
+        error => {
+
+            console.error(
+                "Commissioner bulletin error:",
+                error
+            );
+
+            display.innerHTML =
+                '<div class="tcwr-empty">Unable to load commissioner posts.</div>';
+
+        }
+
+    );
+}
+
+
+/* === ESCAPE COMMISSIONER TEXT === */
+
+function escapeBulletinHtml(value) {
+
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+/* === 6. SLEEPER STANDINGS DATA === */
+async function fetchStandings() {
+    try {
+        const [rostersRes, usersRes] = await Promise.all([
+            fetch(`https://api.sleeper.app/v1/league/${leagueId}/rosters?_=${Date.now()}`),
+            fetch(`https://api.sleeper.app/v1/league/${leagueId}/users?_=${Date.now()}`)
+        ]);
+
+        if (!rostersRes.ok || !usersRes.ok) {
+            throw new Error(
+                `Sleeper standings request failed. ` +
+                `Rosters: ${rostersRes.status}, ` +
+                `Users: ${usersRes.status}`
+            );
+        }
+
+        const rosters = await rostersRes.json();
+        const users = await usersRes.json();
+
+        const userMap = Object.fromEntries(
+            users.map(user => [user.user_id, user])
+        );
+
+        const teams = rosters.map(roster => {
+            const user = userMap[roster.owner_id] || {};
+            const settings = roster.settings || {};
+
+            const pointsFor =
+                Number(settings.fpts || 0) +
+                Number(settings.fpts_decimal || 0) / 100;
+
+            const wins = Number(settings.wins || 0);
+            const losses = Number(settings.losses || 0);
+            const ties = Number(settings.ties || 0);
+            const completedGames = wins + losses + ties;
+
+            return {
+                teamName:
+                    user.metadata?.team_name ||
+                    user.display_name ||
+                    "Unnamed Team",
+
+                record: `${wins}-${losses}-${ties}`,
+
+                winPct:
+                    completedGames > 0
+                        ? (wins + ties * 0.5) / completedGames
+                        : 0,
+
+                pointsFor
+            };
+        });
+
+        teams.sort(
+            (teamA, teamB) =>
+                teamB.winPct - teamA.winPct ||
+                teamB.pointsFor - teamA.pointsFor
+        );
+
+        const tbody = document.querySelector("#standings-table tbody");
+        if (!tbody) return;
+
+        tbody.innerHTML = teams
+            .map((team, index) => {
+                const seed = index + 1;
+                const rowClasses = [];
+                let statusBadge = "";
+
+                if (seed <= 2) {
+                    rowClasses.push("bye-seed");
+                    statusBadge =
+                        '<span class="standings-status bye">Bye</span>';
+                } else if (seed <= 6) {
+                    rowClasses.push("playoff-seed");
+                    statusBadge =
+                        '<span class="standings-status playoff">Playoff</span>';
+                }
+
+                if (seed === 6) {
+                    rowClasses.push("playoff-cutoff");
+                }
+
+                if (seed === teams.length) {
+                    rowClasses.push("lottery-leader");
+                    statusBadge =
+                        '<span class="standings-status lottery">1.01 Odds</span>';
+                }
+
+                return `
+                    <tr class="${rowClasses.join(" ")}">
+                        <td class="standings-rank">${seed}</td>
+
+                       <td class="standings-team">
+    <div class="standings-team-name">
+        ${escapeStandingsHtml(team.teamName)}
+    </div>
+
+    ${statusBadge}
+</td>
+
+                        <td class="standings-record">${team.record}</td>
+                    </tr>
+                `;
+            })
+            .join("");
+    } catch (error) {
+        console.error("Standings Error:", error);
+
+        const tbody = document.querySelector("#standings-table tbody");
+
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="3" style="
+                        padding:24px 12px;
+                        text-align:center;
+                        color:#f87171;
+                    ">
+                        Unable to load league standings.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
+
+function escapeStandingsHtml(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+/* === 8. WEEKLY SCOREBOARD & PREDICTIONS === */
+
+/*
+    TEST MODE:
+    true  = start on SCOREBOARD_TEST_WEEK
+    false = start on Sleeper's current display week
+*/
+const SCOREBOARD_TEST_MODE = false;
+const SCOREBOARD_TEST_WEEK = 1;
+const SCOREBOARD_MIN_WEEK = 1;
+const SCOREBOARD_MAX_WEEK = 14;
+const SCOREBOARD_REFRESH_MS = 60 * 1000;
+
+/* === END-OF-SEASON AWARDS === */
+const FANTASY_SEASON_FINAL_WEEK = 14;
+
+/* === TCWR SEASONAL CENTER-SCREEN CONFIG === */
+const CHAMPION_RECAP_LIVE_MONTH = 12;
+const CHAMPION_RECAP_LIVE_DAY = 28;
+const OFFSEASON_COUNTDOWN_MONTH = 3;
+const OFFSEASON_COUNTDOWN_DAY = 12;
+const NFL_SEASON_START_MONTH = 9;
+const NFL_SEASON_START_DAY = 3;
+let endOfSeasonAwardsCache = null;
+let selectedScoreboardWeek = SCOREBOARD_TEST_WEEK;
+let latestVisibleScoreboardWeek = SCOREBOARD_TEST_MODE
+    ? SCOREBOARD_TEST_WEEK
+    : SCOREBOARD_MIN_WEEK;
+let scoreboardRefreshTimer = null;
+let scoreboardRequestInProgress = false;
+
+async function getSleeperCurrentWeek() {
+    try {
+        const response = await fetch("https://api.sleeper.app/v1/state/nfl");
+        if (!response.ok) throw new Error(`Sleeper NFL state request failed: ${response.status}`);
+        const state = await response.json();
+        const sleeperWeek = Number(state.display_week ?? state.leg ?? state.week ?? 1);
+        return Math.max(SCOREBOARD_MIN_WEEK, Math.min(sleeperWeek, SCOREBOARD_MAX_WEEK));
+    } catch (error) {
+        console.warn("Unable to load Sleeper current week:", error);
+        return SCOREBOARD_TEST_WEEK;
+    }
+}
+
+function clampScoreboardWeek(week, maximumWeek = latestVisibleScoreboardWeek) {
+    const maxWeek = Math.max(
+        SCOREBOARD_MIN_WEEK,
+        Math.min(
+            Number(maximumWeek) || SCOREBOARD_MIN_WEEK,
+            SCOREBOARD_MAX_WEEK
+        )
+    );
+
+    return Math.max(
+        SCOREBOARD_MIN_WEEK,
+        Math.min(
+            Number(week) || SCOREBOARD_MIN_WEEK,
+            maxWeek
+        )
+    );
+}
+
+function clearScoreboardRefreshTimer() {
+    if (scoreboardRefreshTimer) {
+        window.clearInterval(scoreboardRefreshTimer);
+        scoreboardRefreshTimer = null;
+    }
+}
+
+function startScoreboardRefreshTimer() {
+    clearScoreboardRefreshTimer();
+    scoreboardRefreshTimer = window.setInterval(() => {
+        fetchScoreboard(selectedScoreboardWeek, { showLoading: false });
+    }, SCOREBOARD_REFRESH_MS);
+}
+
+function createWeekNavigation(week) {
+    const maxVisibleWeek = Math.max(
+        SCOREBOARD_MIN_WEEK,
+        Math.min(
+            Number(latestVisibleScoreboardWeek) || SCOREBOARD_MIN_WEEK,
+            SCOREBOARD_MAX_WEEK
+        )
+    );
+
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = `
+        display:grid;
+        grid-template-columns:44px minmax(0, 1fr) 44px;
+        align-items:center;
+        gap:10px;
+        margin-bottom:16px;
+    `;
+
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.setAttribute("aria-label", "Show previous week");
+    previousButton.textContent = "←";
+    previousButton.disabled = week <= SCOREBOARD_MIN_WEEK;
+
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.setAttribute("aria-label", "Show next week");
+    nextButton.textContent = "→";
+    nextButton.disabled = week >= maxVisibleWeek;
+
+    [previousButton, nextButton].forEach(button => {
+        button.style.cssText = `
+            width:44px;
+            height:40px;
+            border-radius:10px;
+            border:1px solid rgba(250, 204, 21, 0.35);
+            background:rgba(15, 23, 42, 0.8);
+            color:#facc15;
+            font-size:1.1rem;
+            font-weight:900;
+            cursor:pointer;
+        `;
+        if (button.disabled) {
+            button.style.opacity = "0.35";
+            button.style.cursor = "not-allowed";
+        }
+    });
+
+    const label = document.createElement("div");
+    label.style.cssText = `
+        text-align:center;
+        color:#cbd5e1;
+        font-size:0.78rem;
+        font-weight:800;
+        letter-spacing:1px;
+        text-transform:uppercase;
+    `;
+    label.textContent = `Week ${week} of ${SCOREBOARD_MAX_WEEK}`;
+
+    previousButton.addEventListener("click", () => {
+        if (week <= SCOREBOARD_MIN_WEEK) return;
+        selectedScoreboardWeek = clampScoreboardWeek(week - 1);
+        fetchScoreboard(selectedScoreboardWeek);
+    });
+
+    nextButton.addEventListener("click", () => {
+        if (week >= maxVisibleWeek) return;
+        selectedScoreboardWeek = clampScoreboardWeek(week + 1);
+        fetchScoreboard(selectedScoreboardWeek);
+    });
+
+    wrapper.append(previousButton, label, nextButton);
+    return wrapper;
+}
+
+function extractSleeperProjection(matchup) {
+    const possibleValues = [
+        matchup.projected_points,
+        matchup.projected,
+        matchup.projection,
+        matchup.points_projected,
+        matchup.projected_total
+    ];
+
+    for (const value of possibleValues) {
+        const number = Number.parseFloat(value);
+        if (Number.isFinite(number)) return number;
+    }
+
+    return null;
+}
+
+async function fetchScoreboard(requestedWeek = selectedScoreboardWeek, options = {}) {
+    const { showLoading = true } = options;
+    const container = document.getElementById("scoreboard-container");
+    if (!container || scoreboardRequestInProgress) return;
+
+    /*
+        Future scoreboard weeks stay hidden.
+
+        Sleeper's current display week is the furthest week the user
+        is allowed to view. Historical weeks remain available through
+        the left arrow, but the right arrow stops at the current week.
+    */
+    latestVisibleScoreboardWeek = SCOREBOARD_TEST_MODE
+        ? SCOREBOARD_TEST_WEEK
+        : await getSleeperCurrentWeek();
+
+    const week = clampScoreboardWeek(
+        requestedWeek,
+        latestVisibleScoreboardWeek
+    );
+
+    selectedScoreboardWeek = week;
+    scoreboardRequestInProgress = true;
+
+    if (showLoading) {
+        container.innerHTML = `
+            <p style="text-align:center; color:#94a3b8; padding:30px;">
+                Loading Week ${week} matchup of the week...
+            </p>
+        `;
+    }
+
+    try {
+        const [matchRes, usersRes, rostersRes, stateRes] = await Promise.all([
+            fetch(`https://api.sleeper.app/v1/league/${leagueId}/matchups/${week}?_=${Date.now()}`),
+            fetch(`https://api.sleeper.app/v1/league/${leagueId}/users?_=${Date.now()}`),
+            fetch(`https://api.sleeper.app/v1/league/${leagueId}/rosters?_=${Date.now()}`),
+            fetch("https://api.sleeper.app/v1/state/nfl")
+        ]);
+
+        if (!matchRes.ok || !usersRes.ok || !rostersRes.ok) {
+            throw new Error(
+                `Sleeper scoreboard request failed. ` +
+                `Matchups: ${matchRes.status}, Users: ${usersRes.status}, Rosters: ${rostersRes.status}`
+            );
+        }
+
+        const matchupsRaw = await matchRes.json();
+        const users = await usersRes.json();
+        const rosters = await rostersRes.json();
+        const nflState = stateRes.ok ? await stateRes.json() : {};
+
+        console.log("Scoreboard test mode:", SCOREBOARD_TEST_MODE);
+        console.log("Requested Sleeper week:", week);
+        console.log("Raw Sleeper matchup data:", matchupsRaw);
+
+        const userLookup = Object.fromEntries(
+            users.map(user => [user.user_id, user.display_name || "Unknown"])
+        );
+
+        const rosterToNameMap = Object.fromEntries(
+            rosters.map(roster => [roster.roster_id, userLookup[roster.owner_id] || "Unknown"])
+        );
+
+        if (!Array.isArray(matchupsRaw) || matchupsRaw.length === 0) {
+            container.innerHTML = "";
+            container.appendChild(createWeekNavigation(week));
+            const message = document.createElement("p");
+            message.style.cssText = "text-align:center; color:white; padding:40px;";
+            message.textContent = `Sleeper returned no matchup data for Week ${week}.`;
+            container.appendChild(message);
+            return;
+        }
+
+        Papa.parse(`${csvUrl}&_=${Date.now()}`, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: results => {
+                if (results.errors.length > 0) {
+                    console.warn("Spreadsheet parsing warnings:", results.errors);
+                }
+                renderMatchupCards(matchupsRaw, rosterToNameMap, results.data, week, nflState);
+            },
+            error: error => {
+                console.error("Spreadsheet loading error:", error);
+                container.innerHTML = "";
+                container.appendChild(createWeekNavigation(week));
+                const message = document.createElement("p");
+                message.style.cssText = "text-align:center; color:#f87171; padding:40px;";
+                message.textContent = "Unable to load matchup statistics.";
+                container.appendChild(message);
+            }
+        });
+    } catch (error) {
+        console.error("Scoreboard Error:", error);
+        container.innerHTML = "";
+        container.appendChild(createWeekNavigation(week));
+        const message = document.createElement("p");
+        message.style.cssText = "text-align:center; color:#f87171; padding:40px;";
+        message.textContent = "Unable to load the scoreboard.";
+        container.appendChild(message);
+    } finally {
+        scoreboardRequestInProgress = false;
+    }
+}
+
+function renderMatchupCards(matchups, nameMap, stats, week, nflState = {}) {
+    const container = document.getElementById("scoreboard-container");
+    if (!container) return;
+
+    container.innerHTML = "";
+    container.style.display = "block";
+    container.style.height = "auto";
+    container.appendChild(createWeekNavigation(week));
+
+    const groups = {};
+    matchups.forEach(matchup => {
+        if (matchup.matchup_id === null || matchup.matchup_id === undefined) return;
+        if (!groups[matchup.matchup_id]) groups[matchup.matchup_id] = [];
+        groups[matchup.matchup_id].push(matchup);
+    });
+
+    const safeNumber = value => {
+        const number = Number.parseFloat(value);
+        return Number.isFinite(number) ? number : 0;
+    };
+
+    const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
+
+    const parseH2H = record => {
+        const normalizedRecord = String(record || "0-0")
+            .trim()
+            .replace(/[–—−]/g, "-");
+
+        const parts = normalizedRecord
+            .split("-")
+            .map(value => Number.parseInt(value.trim(), 10) || 0);
+
+        const wins = parts[0] || 0;
+        const losses = parts[1] || 0;
+        const ties = parts[2] || 0;
+        const total = wins + losses + ties;
+
+        return {
+            wins,
+            losses,
+            ties,
+            total,
+            winPercentage:
+                total > 0
+                    ? (wins + ties * 0.5) / total
+                    : 0.5
+        };
+    };
+
+    const formatSignedNumber = value => {
+        const number = safeNumber(value);
+        if (number > 0) return `+${number.toFixed(1)}`;
+        if (number < 0) return number.toFixed(1);
+        return "0.0";
+    };
+
+    const getInitials = name => String(name)
+        .split(/[\s_-]+/)
+        .filter(Boolean)
+        .map(part => part.charAt(0))
+        .join("")
+        .slice(0, 2)
+        .toUpperCase() || "TM";
+
+    const findStat = (managerName, opponentName) => {
+        const realManager = nameTranslator[managerName] || managerName;
+        return stats.find(stat => {
+            const spreadsheetManager = stat.Manager?.trim().toLowerCase();
+            const spreadsheetOpponent = stat.Opponent?.trim().toLowerCase();
+            const expectedManager = realManager.trim().toLowerCase();
+            const expectedOpponent = `@${opponentName}`.trim().toLowerCase();
+            return spreadsheetManager === expectedManager && spreadsheetOpponent === expectedOpponent;
+        });
+    };
+
+    const sleeperDisplayWeek = safeNumber(nflState.display_week ?? nflState.leg ?? nflState.week);
+    const analyzedMatchups = [];
+
+    Object.keys(groups).forEach(matchId => {
+        const pair = groups[matchId];
+        if (pair.length < 2) return;
+
+        let nameA = nameMap[pair[0].roster_id] || `Team ${pair[0].roster_id}`;
+        let nameB = nameMap[pair[1].roster_id] || `Team ${pair[1].roster_id}`;
+        nameA = nameA.replace("@", "").trim();
+        nameB = nameB.replace("@", "").trim();
+
+        const statA = findStat(nameA, nameB);
+        const statB = findStat(nameB, nameA);
+        const avgA = safeNumber(statA?.AvgPts);
+        const avgB = safeNumber(statB?.AvgPts);
+        const pointsA = safeNumber(pair[0].points);
+        const pointsB = safeNumber(pair[1].points);
+        const projectionA = extractSleeperProjection(pair[0]);
+        const projectionB = extractSleeperProjection(pair[1]);
+        const hasSleeperProjection = projectionA !== null && projectionB !== null;
+
+        const statisticalFavorite = avgA === avgB ? null : (avgA > avgB ? nameA : nameB);
+        const sleeperPredictedWinner = !hasSleeperProjection || projectionA === projectionB
+            ? null
+            : (projectionA > projectionB ? nameA : nameB);
+        const sleeperProjectionMargin = hasSleeperProjection ? Math.abs(projectionA - projectionB) : null;
+        const liveLeader = pointsA === pointsB ? null : (pointsA > pointsB ? nameA : nameB);
+        const gamesStarted = pointsA !== 0 || pointsB !== 0;
+        const predictionDisagreement = Boolean(
+            statisticalFavorite && sleeperPredictedWinner && statisticalFavorite !== sleeperPredictedWinner
+        );
+
+        const favoriteStat = statisticalFavorite === nameA ? statA : (statisticalFavorite === nameB ? statB : null);
+        const favoriteAverage = statisticalFavorite === nameA ? avgA : (statisticalFavorite === nameB ? avgB : Math.max(avgA, avgB));
+        const opponentAverage = statisticalFavorite === nameA ? avgB : (statisticalFavorite === nameB ? avgA : Math.min(avgA, avgB));
+        const averageAdvantage = Math.abs(favoriteAverage - opponentAverage);
+        const favoriteH2H = favoriteStat?.H2H_Record || "0-0";
+        const h2hData = parseH2H(favoriteH2H);
+
+        const careerPointDifferential = Number.isFinite(Number(statA?.Pt_Diff))
+            ? Number(statA.Pt_Diff)
+            : Number.isFinite(Number(statB?.Pt_Diff))
+                ? -Number(statB.Pt_Diff)
+                : null;
+
+        const pointDifferential = safeNumber(favoriteStat?.Pt_Diff);
+        const averageScore = Math.min(averageAdvantage, 20) * 1.2;
+        const h2hScore = Math.max(0, h2hData.winPercentage - 0.5) * 30;
+        const differentialScore = Math.min(Math.abs(pointDifferential), 300) * 0.03;
+        const confidence = clamp(Math.round(50 + averageScore + h2hScore + differentialScore), 55, 95);
+
+        analyzedMatchups.push({
+            matchId, nameA, nameB, avgA, avgB, pointsA, pointsB,
+            projectionA, projectionB, hasSleeperProjection,
+            statisticalFavorite, sleeperPredictedWinner, sleeperProjectionMargin,
+            liveLeader, gamesStarted, predictionDisagreement, confidence,
+            averageAdvantage, favoriteH2H, h2hData, pointDifferential,
+            statA, statB, careerPointDifferential,
+            averageGap: Math.abs(avgA - avgB),
+            combinedAverage: avgA + avgB
+        });
+    });
+
+    if (analyzedMatchups.length === 0) {
+        const message = document.createElement("p");
+        message.style.cssText = "text-align:center; color:#94a3b8; padding:30px;";
+        message.textContent = "No matchup data is currently available.";
+        container.appendChild(message);
+        return;
+    }
+
+    updateAutomatedBulletinFromScoreboard(analyzedMatchups, week, sleeperDisplayWeek);
+
+    const disagreementMatchups = analyzedMatchups.filter(
+        matchup => matchup.predictionDisagreement
+    );
+
+    const anyGameStarted = analyzedMatchups.some(
+        matchup => matchup.gamesStarted
+    );
+
+    /*
+     * FEATURED MATCHUP SELECTION
+     */
+    let featuredMatchup;
+    let cardType;
+
+    if (disagreementMatchups.length > 0) {
+        disagreementMatchups.sort((a, b) =>
+            (b.sleeperProjectionMargin || 0) - (a.sleeperProjectionMargin || 0) ||
+            b.confidence - a.confidence ||
+            a.averageGap - b.averageGap ||
+            b.combinedAverage - a.combinedAverage ||
+            String(a.matchId).localeCompare(String(b.matchId))
+        );
+
+        featuredMatchup = disagreementMatchups[0];
+        cardType = "prediction-clash";
+    } else {
+        analyzedMatchups.sort((a, b) =>
+            a.averageGap - b.averageGap ||
+            b.combinedAverage - a.combinedAverage ||
+            String(a.matchId).localeCompare(String(b.matchId))
+        );
+
+        featuredMatchup = analyzedMatchups[0];
+        cardType = "matchup";
+    }
+
+    const {
+        matchId, nameA, nameB, avgA, avgB, pointsA, pointsB,
+        projectionA, projectionB, hasSleeperProjection,
+        statisticalFavorite, sleeperPredictedWinner, sleeperProjectionMargin,
+        liveLeader, gamesStarted, averageAdvantage, favoriteH2H,
+        h2hData, pointDifferential
+    } = featuredMatchup;
+
+    const isPredictionClash = cardType === "prediction-clash";
+    const isPastWeek = sleeperDisplayWeek > 0 && week < sleeperDisplayWeek;
+    const gameStatus = isPastWeek ? "FINAL" : (gamesStarted ? "LIVE" : "SCHEDULED");
+    const badgeText = isPredictionClash ? "⚡ PREDICTION CLASH" : "🏆 MATCHUP OF THE WEEK";
+    const badgeBackground = isPredictionClash
+        ? "linear-gradient(135deg, #7c2d12, #f97316)"
+        : "linear-gradient(135deg, #92400e, #f59e0b)";
+    const borderColor = isPredictionClash ? "#fb923c" : "#facc15";
+    const statisticalText = statisticalFavorite ? `@${statisticalFavorite}` : "Even matchup";
+
+    let sleeperPanelLabel;
+    let sleeperPanelText;
+    let sleeperPanelSubtext = "";
+
+    if (hasSleeperProjection) {
+        sleeperPanelLabel = "Sleeper Predicted Winner";
+        sleeperPanelText = sleeperPredictedWinner ? `@${sleeperPredictedWinner}` : "Projected tie";
+        sleeperPanelSubtext = `${projectionA.toFixed(1)}–${projectionB.toFixed(1)}` +
+            (sleeperProjectionMargin !== null ? ` • by ${sleeperProjectionMargin.toFixed(1)}` : "");
+    } else if (gamesStarted || isPastWeek) {
+        sleeperPanelLabel = isPastWeek ? "Final Winner" : "Live Leader";
+        sleeperPanelText = liveLeader ? `@${liveLeader}` : "Currently tied";
+        sleeperPanelSubtext = `${pointsA.toFixed(1)}–${pointsB.toFixed(1)}`;
+    } else {
+        sleeperPanelLabel = "Sleeper Prediction";
+        sleeperPanelText = "Waiting for kickoff";
+        sleeperPanelSubtext =
+            "Sleeper projections will appear before kickoff.";
+    }
+
+    const explanationTitle = statisticalFavorite
+        ? `Why the numbers favor @${statisticalFavorite}`
+        : "Why this matchup was selected";
+
+    const card = document.createElement("div");
+    card.className = "bulletin-item tcwr-scoreboard-main-card";
+    card.style.cssText = `
+        width:100%; box-sizing:border-box; margin-bottom:15px; padding:20px; color:white;
+        background:linear-gradient(145deg, rgba(30,41,59,.98), rgba(15,23,42,.98));
+        border:1px solid rgba(148,163,184,.22); border-top:4px solid ${borderColor};
+        border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.35);
+    `;
+
+    card.innerHTML = `
+        <div style="display:flex; justify-content:center; margin-bottom:18px;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; padding:9px 16px; border-radius:999px; background:${badgeBackground}; color:white; font-size:.82rem; font-weight:800; letter-spacing:.7px; text-align:center; box-shadow:0 5px 15px rgba(0,0,0,.3);">
+                ${badgeText}
+            </div>
+        </div>
+
+        <p style="margin:0 0 16px; text-align:center; color:#94a3b8; font-size:.7rem; font-weight:700; letter-spacing:1.5px;">
+            WEEK ${week} • MATCHUP #${matchId} • ${gameStatus}
+        </p>
+
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px; margin-bottom:20px;">
+            <div style="text-align:center; min-width:0;">
+                <div style="font-size:.70rem; font-weight:800; color:${statisticalFavorite === nameA ? '#facc15' : 'white'}; overflow-wrap:anywhere; line-height:1.2;">@${nameA}</div>
+                <div style="margin-top:4px; color:#94a3b8; font-size:.7rem;">Historical Avg ${avgA.toFixed(1)}</div>
+                ${(gamesStarted || isPastWeek) ? `<div style="margin-top:7px; color:white; font-size:1.15rem; font-weight:900;">${pointsA.toFixed(1)}</div>` : ''}
+            </div>
+
+            <div style="color:#64748b; font-size:.8rem; font-weight:900;">VS</div>
+
+     <div style="text-align:center; min-width:0;">
+                <div style="font-size:.70rem; font-weight:800; color:${statisticalFavorite === nameB ? '#facc15' : 'white'}; overflow-wrap:anywhere; line-height:1.2;">@${nameB}</div>
+                <div style="margin-top:4px; color:#94a3b8; font-size:.7rem;">Historical Avg ${avgB.toFixed(1)}</div>
+                ${(gamesStarted || isPastWeek) ? `<div style="margin-top:7px; color:white; font-size:1.15rem; font-weight:900;">${pointsB.toFixed(1)}</div>` : ''}
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:18px;">
+            <div style="min-width:0; padding:11px; background:rgba(250,204,21,.08); border:1px solid rgba(250,204,21,.2); border-radius:8px;">
+                <div style="color:#94a3b8; font-size:.65rem; text-transform:uppercase; letter-spacing:.8px;">Statistical Favorite</div>
+                <div style="margin-top:4px; color:#facc15; font-size:clamp(.62rem, 2.8vw, .82rem); font-weight:800; white-space:nowrap;">${statisticalText}</div>
+            </div>
+
+            <div style="min-width:0; padding:11px; background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.2); border-radius:8px;">
+                <div style="color:#94a3b8; font-size:.65rem; text-transform:uppercase; letter-spacing:.8px;">${sleeperPanelLabel}</div>
+                <div style="margin-top:4px; color:#38bdf8; font-size:.82rem; font-weight:800; overflow-wrap:anywhere;">${sleeperPanelText}</div>
+                ${sleeperPanelSubtext ? `<div style="margin-top:3px; color:#94a3b8; font-size:.66rem;">${sleeperPanelSubtext}</div>` : ''}
+            </div>
+        </div>
+
+        <div class="tcwr-scoreboard-explanation" style="padding:14px; background:rgba(15,23,42,.65); border-radius:10px; border:1px solid rgba(148,163,184,.15);">
+            <p style="margin:0 0 10px; color:white; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.8px;">${explanationTitle}</p>
+            <div style="display:flex; flex-direction:column; gap:8px; color:#cbd5e1; font-size:.78rem;">
+                <div>🤝 Head-to-head: <strong style="color:white;">${favoriteH2H}</strong> ${h2hData.total > 0 ? `(${Math.round(h2hData.winPercentage * 100)}% win rate)` : '(No recorded history)'}</div>
+                <div>💥 Career point differential: <strong style="color:white;">${formatSignedNumber(pointDifferential)}</strong></div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:12px; margin-top:14px; color:#64748b; font-size:.65rem;">
+            <span>${(gamesStarted || isPastWeek) ? `${gameStatus}: ${pointsA.toFixed(1)}–${pointsB.toFixed(1)}` : `Week ${week} matchup • Games have not started`}</span>
+            <span>Auto-refreshes every 60 seconds</span>
+        </div>
+    `;
+
+    container.appendChild(card);
+
+  
+/* * OTHER LEAGUE MATCHUPS  */
+const otherMatchups = analyzedMatchups
+    .filter(matchup => String(matchup.matchId) !== String(matchId))
+    .sort((a, b) => String(a.matchId).localeCompare(String(b.matchId), undefined, { numeric:true }));
+
+if (otherMatchups.length > 0) {
+    if (!document.getElementById("tcwr-other-matchups-styles")) {
+        const otherMatchupStyles = document.createElement("style");
+        otherMatchupStyles.id = "tcwr-other-matchups-styles";
+        otherMatchupStyles.textContent = `
+            .tcwr-other-matchups-card {
+                width:100%;
+                box-sizing:border-box;
+                margin:-2px 0 15px;
+                padding:12px 16px 10px;
+                color:white;
+                background:linear-gradient(145deg, rgba(30,41,59,.98), rgba(15,23,42,.98));
+                border:1px solid rgba(148,163,184,.22);
+                border-left:4px solid #f59e0b;
+                border-radius:10px;
+                box-shadow:0 8px 20px rgba(0,0,0,.25);
+            }
+
+            .tcwr-other-matchups-title {
+                margin:0 0 7px;
+                color:#facc15;
+                font-size:.7rem;
+                font-weight:900;
+                letter-spacing:.9px;
+                text-transform:uppercase;
+                text-align:center;
+            }
+
+            .tcwr-other-matchups-grid {
+                width:100%;
+                border:1px solid rgba(148,163,184,.16);
+                border-radius:7px;
+                overflow:hidden;
+            }
+
+            .tcwr-other-matchup-row {
+                display:grid;
+                grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 54px 58px;
+                align-items:center;
+                border-bottom:1px solid rgba(148,163,184,.12);
+            }
+
+            .tcwr-other-matchup-row:last-child {
+                border-bottom:0;
+            }
+
+            .tcwr-other-matchup-cell {
+                min-width:0;
+                padding:8px 5px;
+                color:#e2e8f0;
+                font-size:.68rem;
+                font-weight:800;
+                line-height:1.3;
+                overflow-wrap:anywhere;
+            }
+
+            .tcwr-other-matchup-team-a {
+                text-align:right;
+            }
+
+            .tcwr-other-matchup-vs {
+                color:#64748b;
+                text-align:center;
+                font-size:.6rem;
+                font-weight:900;
+                text-transform:uppercase;
+            }
+
+            .tcwr-other-matchup-team-b {
+                text-align:left;
+            }
+
+            .tcwr-other-matchup-team-a.favored,
+            .tcwr-other-matchup-team-b.favored {
+                color:#ffd56b;
+                background:rgba(250,204,21,.09);
+            }
+
+            .tcwr-other-matchup-differential {
+                min-width:0;
+                padding:8px 5px;
+                color:#facc15;
+                font-size:.68rem;
+                font-weight:900;
+                line-height:1.3;
+                text-align:right;
+                font-variant-numeric:tabular-nums;
+                white-space:nowrap;
+            }
+
+            .tcwr-other-matchup-differential.tied,
+            .tcwr-other-matchup-differential.unavailable {
+                color:#94a3b8;
+                text-align:center;
+            }
+
+            .tcwr-other-matchup-h2h {
+                min-width:0;
+                padding:8px 3px;
+                color:#e2e8f0;
+                font-size:.66rem;
+                font-weight:900;
+                text-align:center;
+                white-space:nowrap;
+                font-variant-numeric:tabular-nums;
+            }
+
+            .tcwr-other-matchup-h2h.unavailable { color:#64748b; }
+
+            .tcwr-other-matchups-labels {
+                display:grid;
+                grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 54px 58px;
+                padding:5px 0;
+                color:#94a3b8;
+                background:rgba(2,9,20,.35);
+                font-size:.52rem;
+                font-weight:900;
+                letter-spacing:.04em;
+                text-align:center;
+                text-transform:uppercase;
+            }
+
+            @media (max-width:650px) {
+                .tcwr-other-matchups-card {
+                    padding:10px 6px 8px;
+                }
+
+                .tcwr-other-matchup-row {
+                    grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 42px 45px;
+                }
+
+                .tcwr-other-matchup-cell {
+                    padding:7px 2px;
+                    font-size:.58rem;
+                }
+
+                .tcwr-other-matchup-vs {
+                    font-size:.53rem;
+                }
+
+                .tcwr-other-matchup-differential {
+                    padding:7px 2px;
+                    font-size:.59rem;
+                }
+
+                .tcwr-other-matchup-h2h {
+                    padding:7px 1px;
+                    font-size:.55rem;
+                }
+
+                .tcwr-other-matchups-labels {
+                    grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 42px 45px;
+                    font-size:.45rem;
+                }
+            }
+        `;
+        document.head.appendChild(otherMatchupStyles);
+    }
+
+    const otherMatchupsCard = document.createElement("div");
+    otherMatchupsCard.className = "bulletin-item tcwr-other-matchups-card";
+
+    const matchupRows = otherMatchups.map(matchup => {
+        const differential = Number(matchup.careerPointDifferential);
+
+        // H2H_Record comes from the same spreadsheet stats rows used by Matchup of the Week.
+        // statA is already the record from team A's perspective; if only statB exists, reverse it.
+        const recordA = String(matchup.statA?.H2H_Record || "").trim();
+        const recordB = String(matchup.statB?.H2H_Record || "").trim();
+        const parseRecord = value => {
+            const parts = value.replace(/[–—−]/g, "-").split("-").map(v => Number.parseInt(v.trim(), 10));
+            if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return null;
+            return `${parts[0]}-${parts[1]}${Number.isFinite(parts[2]) && parts[2] > 0 ? `-${parts[2]}` : ""}`;
+        };
+        const reverseRecord = value => {
+            const parts = value.replace(/[–—−]/g, "-").split("-").map(v => Number.parseInt(v.trim(), 10));
+            if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return null;
+            return `${parts[1]}-${parts[0]}${Number.isFinite(parts[2]) && parts[2] > 0 ? `-${parts[2]}` : ""}`;
+        };
+        const h2hText = recordA ? (parseRecord(recordA) || "—") : (recordB ? (reverseRecord(recordB) || "—") : "—");
+        const h2hClass = h2hText === "—" ? "tcwr-other-matchup-h2h unavailable" : "tcwr-other-matchup-h2h";
+
+        let differentialText = "—";
+        let differentialClass = "tcwr-other-matchup-differential";
+        let favoredA = false;
+        let favoredB = false;
+
+        const hasDifferential =
+            matchup.careerPointDifferential !== null &&
+            matchup.careerPointDifferential !== undefined &&
+            String(matchup.careerPointDifferential).trim() !== "" &&
+            Number.isFinite(differential);
+
+        if (hasDifferential) {
+            if (differential > 0) {
+                favoredA = true;
+                differentialText = `+${differential.toFixed(1)}`;
+            } else if (differential < 0) {
+                favoredB = true;
+                differentialText = `+${Math.abs(differential).toFixed(1)}`;
+            } else {
+                differentialText = "TIED";
+                differentialClass += " tied";
+            }
+        } else {
+            differentialClass += " unavailable";
+        }
+
+        return `
+            <div class="tcwr-other-matchup-row">
+                <div class="tcwr-other-matchup-cell tcwr-other-matchup-team-a${favoredA ? " favored" : ""}">@${matchup.nameA}</div>
+
+                <div class="tcwr-other-matchup-cell tcwr-other-matchup-vs">VS</div>
+
+                <div class="tcwr-other-matchup-cell tcwr-other-matchup-team-b${favoredB ? " favored" : ""}">@${matchup.nameB}</div>
+
+                <div class="${h2hClass}" title="All-time head-to-head record from @${matchup.nameA}'s perspective">${h2hText}</div>
+
+                <div class="${differentialClass}">${differentialText}</div>
+            </div>
+        `;
+    }).join("");
+
+    otherMatchupsCard.innerHTML = `
+        <div class="tcwr-other-matchups-title">Other League Matchups</div>
+        <div class="tcwr-other-matchups-grid">
+            <div class="tcwr-other-matchups-labels"><span>Team A</span><span></span><span>Team B</span><span>H2H</span><span>Pt Diff</span></div>
+            ${matchupRows}
+        </div>
+    `;
+
+    container.appendChild(otherMatchupsCard);
+}
+}
+
+/* =========================================================
+   AUTOMATED SIDE BULLETIN
+   ========================================================= */
+
+const BULLETIN_LIVE_START_HOUR_PT = 17; // Thursday 5:00 PM Pacific
+
+let selectedAwardsWeek = 1;
+let latestCompletedAwardsWeek = 0;
+let bulletinMode = "preseason";
+let cachedPlayersById = null;
+let cachedLeagueSettings = null;
+let latestLiveBulletinPayload = null;
+let bulletinRequestToken = 0;
+
+
+/* =========================================================
+   PACIFIC TIME HELPERS
+   ========================================================= */
+
+function getPacificClockParts(date = new Date()) {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Los_Angeles",
+        weekday: "short",
+        hour: "2-digit",
+        hour12: false
+    });
+
+    const parts = Object.fromEntries(
+        formatter
+            .formatToParts(date)
+            .map(part => [part.type, part.value])
+    );
+
+    return {
+        weekday: parts.weekday,
+        hour: Number(parts.hour) || 0
+    };
+}
+
+
+/* =========================================================
+   BULLETIN MODE HELPERS
+   ========================================================= */
+
+function shouldShowLiveLeagueWatch(date = new Date()) {
+    const { weekday, hour } = getPacificClockParts(date);
+
+    /*
+        Live League Watch runs from Thursday at 5:00 PM Pacific
+        through Monday night.
+    */
+    if (["Fri", "Sat", "Sun", "Mon"].includes(weekday)) {
+        return true;
+    }
+
+    return (
+        weekday === "Thu" &&
+        hour >= BULLETIN_LIVE_START_HOUR_PT
+    );
+}
+
+function getAnnualNflSeasonStartDate(year) {
+    /* September 3 at 12:00 AM Pacific. The site uses the date as the
+       annual transition point; the live NFL schedule continues to come
+       from Sleeper once the regular-season screen is active. */
+    return new Date(`${year}-09-03T00:00:00-07:00`);
+}
+
+function hasNflSeasonStarted(date = new Date()) {
+    const year = date.getFullYear();
+    return date.getTime() >= getAnnualNflSeasonStartDate(year).getTime();
+}
+
+async function getLatestCompletedWeek(displayWeek) {
+    const week = Math.max(
+        SCOREBOARD_MIN_WEEK,
+        Math.min(
+            Number(displayWeek) || SCOREBOARD_MIN_WEEK,
+            SCOREBOARD_MAX_WEEK
+        )
+    );
+
+    /*
+        The key distinction is timing:
+
+        • Thursday 5 PM through Monday = the current fantasy week is live,
+          so the latest completed week is normally the previous week.
+
+        • Tuesday/Wednesday = the most recent fantasy week has finished,
+          so it may already be the latest completed week.
+
+        Sleeper can advance display_week before the first game of the new
+        week has scored, so we verify the candidate week with its actual
+        matchup data. If it has no scoring yet, we walk backward until we
+        find the latest week with official points.
+    */
+    let candidateWeek = shouldShowLiveLeagueWatch(new Date())
+        ? week - 1
+        : week;
+
+    candidateWeek = Math.min(
+        candidateWeek,
+        SCOREBOARD_MAX_WEEK
+    );
+
+    if (candidateWeek < SCOREBOARD_MIN_WEEK) {
+        return 0;
+    }
+
+    for (
+        let checkWeek = candidateWeek;
+        checkWeek >= SCOREBOARD_MIN_WEEK;
+        checkWeek--
+    ) {
+        try {
+            const matchups = await fetchJson(
+                `https://api.sleeper.app/v1/league/` +
+                `${leagueId}/matchups/${checkWeek}?_=${Date.now()}`
+            );
+
+            if (matchupWeekHasScoring(matchups)) {
+                return checkWeek;
+            }
+        } catch (error) {
+            console.warn(
+                `Unable to verify completed scoring for Week ${checkWeek}:`,
+                error
+            );
+        }
+    }
+
+    return 0;
+}
+
+function matchupWeekHasScoring(matchups) {
+    if (!Array.isArray(matchups) || matchups.length === 0) {
+        return false;
+    }
+
+    return matchups.some(matchup => {
+        const points = Number(matchup?.points);
+
+        return Number.isFinite(points) && points !== 0;
+    });
+}
+
+
+/* =========================================================
+   PRESEASON / WAITING DISPLAY
+   ========================================================= */
+
+function renderAwardsWaitingMessage({
+    title = "🏆 WEEKLY AWARDS",
+    main = "Weekly awards will begin after Week 1 is completed.",
+    sub = "Awards will appear automatically once official scores are available."
+} = {}) {
+    ensureLeagueBulletinShell();
+
+    bulletinMode = "preseason";
+
+    const target = document.getElementById(
+        "automated-bulletin-content"
+    );
+
+    if (!target) return;
+
+    target.className = "";
+
+    target.innerHTML = `
+        <div class="tcwr-news-header">
+            ${escapeBulletinHtml(title)}
+        </div>
+
+        ${bulletinStoryHtml({
+            className: "gold",
+            title: "⏳ Awards Pending",
+            main,
+            sub
+        })}
+    `;
+}
+
+
+/* =========================================================
+   BULLETIN STORY TEMPLATE
+   ========================================================= */
+
+function bulletinStoryHtml({
+    className,
+    title,
+    main,
+    sub = ""
+}) {
+    return `
+        <article class="tcwr-story ${className}">
+            <div class="tcwr-story-title">
+                ${escapeBulletinHtml(title)}
+            </div>
+
+            <div class="tcwr-story-main">
+                ${escapeBulletinHtml(main)}
+            </div>
+
+            ${
+                sub
+                    ? `
+                        <div class="tcwr-story-sub">
+                            ${escapeBulletinHtml(sub)}
+                        </div>
+                    `
+                    : ""
+            }
+        </article>
+    `;
+}
+
+
+/* =========================================================
+   SCOREBOARD-TO-BULLETIN UPDATE
+   ========================================================= */
+
+async function updateAutomatedBulletinFromScoreboard(
+    analyzedMatchups,
+    week,
+    sleeperDisplayWeek
+) {
+    latestLiveBulletinPayload = {
+        analyzedMatchups,
+        week,
+        sleeperDisplayWeek
+    };
+
+    if (!hasNflSeasonStarted()) {
+        return;
+    }
+
+    const showLive = shouldShowLiveLeagueWatch();
+
+    /*
+        Keep the bulletin synchronized with the Pacific-time schedule
+        while the page remains open. The scoreboard refreshes every
+        minute, so this also catches the Tuesday 12:00 AM and Thursday
+        5:00 PM transitions without requiring a page reload.
+    */
+    if (showLive) {
+        if (bulletinMode !== "live") {
+            loadLiveBulletinWeek(sleeperDisplayWeek || week);
+            return;
+        }
+
+        renderLiveLeagueWatch(
+            analyzedMatchups,
+            week
+        );
+        return;
+    }
+
+    if (bulletinMode === "awards") {
+        return;
+    }
+
+    const latestWeek = await getLatestCompletedWeek(
+        sleeperDisplayWeek || week
+    );
+
+    if (latestWeek < SCOREBOARD_MIN_WEEK) {
+        renderAwardsWaitingMessage();
+        return;
+    }
+
+    selectedAwardsWeek = latestWeek;
+
+    loadWeeklyAwards(
+        selectedAwardsWeek,
+        sleeperDisplayWeek || week
+    );
+}
+
+
+/* =========================================================
+   CLIMBER OF THE WEEK
+   ========================================================= */
+
+/*
+    The site does not store weekly standings snapshots. Reconstruct each
+    week's standings from Sleeper's official weekly matchup results.
+
+    Ranking matches the League Standings table:
+    1. Winning percentage
+    2. Total points scored
+    3. Sleeper roster ID for a stable final ordering
+
+    Weekly winner tie-breaks:
+    1. Most places gained in the standings
+    2. Best weekly point differential
+    3. Most points scored that week
+    4. Alphabetical manager name
+*/
+let latestClimberStoryHtml = "";
+let climberStoryCacheWeek = null;
+let climberStoryCachePromise = null;
+
+function getClimberManagerName(roster, userLookup) {
+    const rawName = userLookup[roster.owner_id] || `Team ${roster.roster_id}`;
+    return String(rawName).replace("@", "").trim();
+}
+
+function buildClimberStandings(rosters, weeklyMatchupsByWeek, throughWeek, userLookup) {
+    const standings = new Map();
+
+    rosters.forEach(roster => {
+        standings.set(Number(roster.roster_id), {
+            rosterId: Number(roster.roster_id),
+            managerName: getClimberManagerName(roster, userLookup),
+            wins: 0,
+            losses: 0,
+            ties: 0,
+            pointsFor: 0
+        });
+    });
+
+    for (let week = 1; week <= throughWeek; week++) {
+        const matchups = weeklyMatchupsByWeek[week];
+        if (!Array.isArray(matchups)) {
+            throw new Error(`Week ${week} matchup data is unavailable.`);
+        }
+
+        const groups = new Map();
+
+        matchups.forEach(matchup => {
+            const rosterId = Number(matchup.roster_id);
+            const team = standings.get(rosterId);
+            if (!team) return;
+
+            const points = Number(matchup.points);
+            if (!Number.isFinite(points)) return;
+
+            team.pointsFor += points;
+
+            if (matchup.matchup_id == null) return;
+            const matchupId = String(matchup.matchup_id);
+            if (!groups.has(matchupId)) groups.set(matchupId, []);
+            groups.get(matchupId).push({
+                rosterId,
+                points
+            });
+        });
+
+        groups.forEach(pair => {
+            if (pair.length < 2) return;
+
+            const [teamA, teamB] = pair;
+            const standingA = standings.get(teamA.rosterId);
+            const standingB = standings.get(teamB.rosterId);
+            if (!standingA || !standingB) return;
+
+            if (teamA.points > teamB.points) {
+                standingA.wins++;
+                standingB.losses++;
+            } else if (teamB.points > teamA.points) {
+                standingB.wins++;
+                standingA.losses++;
+            } else {
+                standingA.ties++;
+                standingB.ties++;
+            }
+        });
+    }
+
+    return [...standings.values()]
+        .map(team => {
+            const games = team.wins + team.losses + team.ties;
+            return {
+                ...team,
+                winPct: games > 0
+                    ? (team.wins + team.ties * 0.5) / games
+                    : 0
+            };
+        })
+        .sort((a, b) =>
+            b.winPct - a.winPct ||
+            b.pointsFor - a.pointsFor ||
+            a.rosterId - b.rosterId
+        )
+        .map((team, index) => ({
+            ...team,
+            rank: index + 1
+        }));
+}
+
+async function calculateClimberOfWeek(week) {
+    if (!Number.isInteger(week) || week < 1) {
+        return null;
+    }
+
+    if (week === 1) {
+        return {
+            week,
+            unavailable: true,
+            message: "Standings movement begins after Week 1."
+        };
+    }
+
+    const [users, rosters] = await Promise.all([
+        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/users`),
+        fetchJson(`https://api.sleeper.app/v1/league/${leagueId}/rosters`)
+    ]);
+
+    const userLookup = Object.fromEntries(
+        users.map(user => [user.user_id, user.display_name || "Unknown"])
+    );
+
+    const weeklyMatchupsByWeek = {};
+    const weeks = Array.from({ length: week }, (_, index) => index + 1);
+
+    const matchupResults = await Promise.all(
+        weeks.map(async historicalWeek => ({
+            week: historicalWeek,
+            matchups: await fetchJson(
+                `https://api.sleeper.app/v1/league/${leagueId}/matchups/${historicalWeek}`
+            )
+        }))
+    );
+
+    matchupResults.forEach(result => {
+        if (!matchupWeekHasScoring(result.matchups)) {
+            throw new Error(`Week ${result.week} does not have complete scoring data.`);
+        }
+        weeklyMatchupsByWeek[result.week] = result.matchups;
+    });
+
+    const standingsBefore = buildClimberStandings(
+        rosters,
+        weeklyMatchupsByWeek,
+        week - 1,
+        userLookup
+    );
+
+    const standingsAfter = buildClimberStandings(
+        rosters,
+        weeklyMatchupsByWeek,
+        week,
+        userLookup
+    );
+
+    const beforeByRoster = new Map(
+        standingsBefore.map(team => [team.rosterId, team])
+    );
+
+    const weeklyResults = new Map();
+    const groups = new Map();
+
+    weeklyMatchupsByWeek[week].forEach(matchup => {
+        if (matchup.matchup_id == null) return;
+        const matchupId = String(matchup.matchup_id);
+        if (!groups.has(matchupId)) groups.set(matchupId, []);
+        groups.get(matchupId).push({
+            rosterId: Number(matchup.roster_id),
+            points: Number(matchup.points) || 0
+        });
+    });
+
+    groups.forEach(pair => {
+        if (pair.length < 2) return;
+        const [teamA, teamB] = pair;
+        weeklyResults.set(teamA.rosterId, {
+            points: teamA.points,
+            margin: teamA.points - teamB.points
+        });
+        weeklyResults.set(teamB.rosterId, {
+            points: teamB.points,
+            margin: teamB.points - teamA.points
+        });
+    });
+
+    const climbers = standingsAfter.map(team => {
+        const previous = beforeByRoster.get(team.rosterId);
+        const weeklyResult = weeklyResults.get(team.rosterId) || {
+            points: 0,
+            margin: 0
+        };
+
+        return {
+            ...team,
+            previousRank: previous?.rank ?? team.rank,
+            placesGained: (previous?.rank ?? team.rank) - team.rank,
+            weeklyPoints: weeklyResult.points,
+            weeklyMargin: weeklyResult.margin
+        };
+    });
+
+    const winner = climbers
+        .filter(team => team.placesGained > 0)
+        .sort((a, b) =>
+            b.placesGained - a.placesGained ||
+            b.weeklyMargin - a.weeklyMargin ||
+            b.weeklyPoints - a.weeklyPoints ||
+            a.managerName.localeCompare(b.managerName)
+        )[0];
+
+    if (!winner) {
+        return {
+            week,
+            noMovement: true,
+            message: "No team moved up in the standings this week."
+        };
+    }
+
+    return {
+        week,
+        winner,
+        tiedMovementCount: climbers.filter(
+            team => team.placesGained === winner.placesGained
+        ).length
+    };
+}
+
+async function loadClimberOfWeekStory(week) {
+    if (!Number.isInteger(week) || week < 1) {
+        latestClimberStoryHtml = `
+            <article class="tcwr-story climber-of-week">
+                <div class="tcwr-story-title">🧗 CLIMBER</div>
+                <div class="tcwr-story-main">Waiting for completed Week 1 results.</div>
+                <div class="tcwr-story-sub">The first standings climb will be calculated after Week 1.</div>
+            </article>
+        `;
+        return latestClimberStoryHtml;
+    }
+
+    if (climberStoryCacheWeek === week && climberStoryCachePromise) {
+        return climberStoryCachePromise;
+    }
+
+    climberStoryCacheWeek = week;
+    climberStoryCachePromise = (async () => {
+        try {
+            const result = await calculateClimberOfWeek(week);
+
+            if (result?.unavailable) {
+                return `
+                    <article class="tcwr-story climber-of-week">
+                        <div class="tcwr-story-title">🧗 CLIMBER</div>
+                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
+                        <div class="tcwr-story-sub">A weekly standings comparison will be available after this week.</div>
+                    </article>
+                `;
+            }
+
+            if (result?.noMovement) {
+                return `
+                    <article class="tcwr-story climber-of-week">
+                        <div class="tcwr-story-title">🧗 CLIMBER</div>
+                        <div class="tcwr-story-main">${escapeBulletinHtml(result.message)}</div>
+                        <div class="tcwr-story-sub">Every team's standings position remained unchanged.</div>
+                    </article>
+                `;
+            }
+
+            const winner = result.winner;
+            const manager = winner.managerName.startsWith("@")
+                ? winner.managerName
+                : `@${winner.managerName}`;
+            const tieNote = result.tiedMovementCount > 1
+                ? " • Tiebreaker: weekly margin"
+                : "";
+
+            return `
+                <article class="tcwr-story climber-of-week">
+                    <div class="tcwr-story-title">🧗 CLIMBER</div>
+                    <div class="tcwr-story-main">${escapeBulletinHtml(manager)}</div>
+                    <div class="tcwr-climber-movement">▲ ${winner.placesGained} ${winner.placesGained === 1 ? "PLACE" : "PLACES"} IN THE STANDINGS</div>
+                    <div class="tcwr-story-sub">
+                        #${winner.previousRank} - #${winner.rank}
                     </div>
                 </article>
             `;
@@ -3902,7 +6537,7 @@ async function loadClimberOfWeekStory(week) {
             console.error(`Climber of the Week calculation failed for Week ${week}:`, error);
             return `
                 <article class="tcwr-story climber-of-week">
-                    <div class="tcwr-story-title">🧗 CLIMBER OF THE WEEK • WEEK ${week}</div>
+                    <div class="tcwr-story-title">🧗 CLIMBER</div>
                     <div class="tcwr-story-main">Standings movement temporarily unavailable.</div>
                     <div class="tcwr-story-sub">Sleeper's completed weekly matchup data could not be loaded.</div>
                 </article>

@@ -2608,6 +2608,7 @@ let latestVisibleScoreboardWeek = SCOREBOARD_TEST_MODE
     ? SCOREBOARD_TEST_WEEK
     : SCOREBOARD_MIN_WEEK;
 let scoreboardRefreshTimer = null;
+let nflKickoffCountdownTimer = null;
 let scoreboardRequestInProgress = false;
 
 async function getSleeperCurrentWeek() {

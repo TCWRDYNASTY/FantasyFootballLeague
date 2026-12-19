@@ -5193,10 +5193,15 @@ async function renderEndOfSeasonState() {
 async function initializeCountdownOrScoreboard() {
     const mode = await getSeasonalCenterMode();
 
-    if (mode === "champion-coming-soon" || mode === "champion-recap") {
-        await renderChampionRecapComingSoon();
-        return;
-    }
+if (mode === "champion-coming-soon") {
+    renderPlayoffsMessage();
+    return;
+}
+
+if (mode === "champion-recap") {
+    await renderChampionRecapComingSoon();
+    return;
+}
 
     if (mode === "offseason-countdown") {
         createOffseasonCountdown();

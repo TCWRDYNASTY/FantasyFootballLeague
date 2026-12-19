@@ -1032,6 +1032,62 @@ tr.playoff-divider td{border-bottom:3px solid var(--red-500)}
         text-transform:uppercase;
     }
 
+/* =========================================================
+   PLAYOFF ANNOUNCEMENT
+   ========================================================= */
+.tcwr-playoffs-card {
+    width:100%;
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 24px;
+    box-sizing:border-box;
+    text-align:center;
+    border:1px solid rgba(69,168,239,.25);
+    border-radius:20px;
+    background:
+        radial-gradient(circle at 50% 20%,rgba(69,168,239,.18),transparent 42%),
+        linear-gradient(145deg,rgba(20,57,92,.85),rgba(4,18,33,.98));
+    box-shadow:0 18px 44px rgba(0,0,0,.34);
+}
+
+.tcwr-playoffs-kicker {
+    margin-bottom:18px;
+    color:#79d8ff;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:.85rem;
+    font-weight:900;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+}
+
+.tcwr-playoffs-title {
+    margin:0;
+    color:#ffd56b;
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:clamp(2.8rem,6vw,4.8rem);
+    line-height:.95;
+    font-weight:900;
+    text-transform:uppercase;
+}
+
+.tcwr-playoffs-message {
+    margin:20px 0 0;
+    color:#fff;
+    font-size:clamp(1rem,2.2vw,1.3rem);
+    font-weight:800;
+    line-height:1.5;
+}
+
+@media(max-width:650px) {
+    .tcwr-playoffs-card {
+        min-height:300px;
+        padding:30px 16px;
+    }
+}
+    
     /* =========================================================
    CHAMPIONSHIP PLAQUE
 ========================================================= */
@@ -4884,6 +4940,32 @@ function isPacificDateBefore(date, month, day) {
     return parts.month < month || (parts.month === month && parts.day < day);
 }
 
+    function renderPlayoffsMessage() {
+    const container = document.getElementById("scoreboard-container");
+    if (!container) return;
+
+    stopKickoffCountdown();
+    clearScoreboardRefreshTimer();
+
+    setCenterColumnTitle("Playoff Season");
+
+    container.innerHTML = `
+        <section class="tcwr-playoffs-card" aria-label="Regular season is over">
+            <div class="tcwr-playoffs-kicker">
+                🏈 TCWR DY-NASTY
+            </div>
+
+            <h2 class="tcwr-playoffs-title">
+                Regular Season<br>Is Over!
+            </h2>
+
+            <p class="tcwr-playoffs-message">
+                Good luck in the playoffs!
+            </p>
+        </section>
+    `;
+}
+    
 async function renderChampionRecapComingSoon() {
     const container = document.getElementById("scoreboard-container");
     if (!container) return;
@@ -5072,15 +5154,13 @@ async function getSeasonalCenterMode() {
 async function renderSeasonalCenterScreen() {
     const mode = await getSeasonalCenterMode();
 
-    if (mode === "champion-coming-soon" || mode === "champion-recap") {
-        await renderChampionRecapComingSoon();
+      if (mode === "champion-coming-soon") {
+        renderPlayoffsMessage();
         return;
     }
 
-    if (mode === "offseason-countdown") {
-        createOffseasonCountdown();
-        updateKickoffCountdown();
-        nflKickoffCountdownTimer = setInterval(updateKickoffCountdown, 1000);
+    if (mode === "champion-recap") {
+        await renderChampionRecapComingSoon();
         return;
     }
 
